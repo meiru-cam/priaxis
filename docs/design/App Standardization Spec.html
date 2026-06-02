@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>App Standardization Spec — Earth Online</title>
+<style>
+  :root {
+    --bg:        #0f1217;
+    --bg-1:      #161a21;
+    --bg-2:      #1c2129;
+    --bg-3:      #232936;
+    --bg-overlay:#0a0c11;
+    --line:      #2a313d;
+    --line-soft: #1f2530;
+    --text:      #e8eaed;
+    --text-dim:  #aab2bd;
+    --text-dimmer:#7a8290;
+    --accent:    #8b5cf6;
+    --accent-2:  #3b82f6;
+    --teal:      #2aa198;
+    --good:      #6ec07a;
+    --warn:      #f0a85a;
+    --bad:       #e07b6b;
+    --code:      #f9b859;
+
+    /* shared spacing scale */
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 20px;
+    --s-6: 24px;
+    --s-8: 32px;
+
+    /* theme.typography.sizes (mirrors src/styles/theme.ts) */
+    --t-xs:   0.75rem;   /* 12 */
+    --t-sm:   0.875rem;  /* 14 */
+    --t-base: 1rem;      /* 16 */
+    --t-lg:   1.125rem;  /* 18 */
+    --t-xl:   1.25rem;   /* 20 */
+    --t-2xl:  1.5rem;    /* 24 */
+    --t-3xl:  2rem;      /* 32 */
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  code {
+    background: rgba(255,255,255,.06); padding: 1px 6px;
+    border-radius: 4px; color: var(--code); font-size: 12.5px;
+  }
+
+  /* ========== page chrome ========== */
+  .page { max-width: 1240px; margin: 0 auto; padding: 56px 40px 120px; }
+  .page-hdr { margin-bottom: 36px; }
+  .eyebrow {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--text-dimmer); margin: 0 0 14px;
+  }
+  h1 { font-size: 38px; line-height: 1.05; font-weight: 700; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .lede { font-size: 16px; color: var(--text-dim); max-width: 780px; margin: 0; }
+  .toc {
+    margin-top: 22px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 11.5px;
+  }
+  .toc a {
+    color: var(--text-dim);
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    padding: 5px 10px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: all .15s ease;
+  }
+  .toc a:hover { color: var(--text); border-color: var(--accent); }
+
+  section { margin-top: 56px; scroll-margin-top: 20px; }
+  .sec-hdr {
+    display: flex; align-items: baseline; gap: 14px;
+    margin-bottom: 20px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .sec-num {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px; color: var(--text-dimmer); letter-spacing: 0.1em;
+  }
+  .sec-title { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -0.005em; }
+  .sec-sub { color: var(--text-dim); font-size: 13.5px; margin-left: auto; }
+  .note { color: var(--text-dim); max-width: 780px; margin: -6px 0 18px; font-size: 14px; }
+
+  h3.sub {
+    font-size: 14.5px; font-weight: 600;
+    margin: 28px 0 12px;
+    color: var(--text);
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  h3.sub::before {
+    content: "";
+    width: 8px; height: 8px; border-radius: 2px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  h3.sub .tag {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-dimmer); margin-left: auto;
+    font-weight: 400;
+  }
+
+  /* ========== density principle ========== */
+  .density {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  }
+  .dens-card {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .dens-card h4 {
+    margin: 0 0 4px;
+    font-size: 14px; font-weight: 600;
+  }
+  .dens-card .sub {
+    color: var(--text-dim); font-size: 12.5px; margin: 0 0 14px;
+  }
+  .dens-card .vis {
+    background: var(--bg-overlay);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    height: 84px;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 0 14px;
+    margin-bottom: 12px;
+  }
+  .dens-card .vis .bar { background: rgba(255,255,255,.12); border-radius: 3px; height: 8px; margin: 3px 0; }
+  .dens-card.cards   .vis .bar { margin: 2px 0; }   /* tight */
+  .dens-card.pages   .vis .bar { margin: 4px 0; }   /* roomy */
+  .dens-card.modals  .vis .bar { margin: 3px 0; }   /* compact */
+  .dens-card .vis .bar.short { width: 60%; }
+  .dens-card .vis .bar.med   { width: 80%; }
+  .dens-card .vis .bar.long  { width: 100%; }
+  .dens-card .tokens {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .dens-card .tokens span b { color: var(--code); font-family: inherit; }
+
+  /* ========== type scale ========== */
+  .scale {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .scale-row {
+    display: grid;
+    grid-template-columns: 80px 120px 1fr 1fr;
+    align-items: center;
+    padding: 12px 22px;
+    border-bottom: 1px solid var(--line-soft);
+    gap: 14px;
+  }
+  .scale-row:last-child { border-bottom: none; }
+  .scale-row.head {
+    background: var(--bg-2);
+    color: var(--text-dimmer);
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 22px;
+  }
+  .tier-name { font-family: ui-monospace, Menlo, monospace; font-weight: 600; }
+  .tier-vals {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    display: flex; flex-direction: column;
+  }
+  .tier-vals .rem { color: var(--code); }
+  .tier-vals .px  { color: var(--text-dimmer); font-size: 11.5px; }
+  .tier-roles { display: flex; flex-wrap: wrap; gap: 4px; }
+  .role-chip {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(139,92,246,.12);
+    color: #c4b3f5;
+    white-space: nowrap;
+  }
+  .role-chip.page   { background: rgba(59,130,246,.12); color: #93c5fd; }
+  .role-chip.card   { background: rgba(110,192,122,.12); color: var(--good); }
+  .role-chip.modal  { background: rgba(139,92,246,.12); color: #c4b3f5; }
+
+  /* ========== button table ========== */
+  .btnpair {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .btnpair-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr;
+    align-items: center;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--line-soft);
+    gap: 16px;
+  }
+  .btnpair-row:last-child { border-bottom: none; }
+  .btnpair-row.head {
+    background: var(--bg-2);
+    color: var(--text-dimmer);
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 22px;
+  }
+  .btnpair-row.head > div + div { border-left: 1px solid var(--line); padding-left: 16px; }
+  .btnpair-row > div + div { padding-left: 16px; border-left: 1px solid var(--line-soft); }
+  .btnpair-row .size-label {
+    font-family: ui-monospace, Menlo, monospace;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .btnpair-cell {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .btnpair-cell .geo {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    color: var(--text-dimmer);
+    margin-left: auto;
+  }
+
+  /* ========== buttons ========== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-family: inherit;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all .15s ease;
+    white-space: nowrap;
+  }
+  /* ========== UNIFIED button sizes — same 3 sizes across modals and pages */
+  .btn.m-sm, .btn.p-sm { height: 26px; padding: 0 10px; font-size: var(--t-xs); gap: 5px; }
+  .btn.m-md, .btn.p-md { height: 32px; padding: 0 14px; font-size: var(--t-sm); }
+  .btn.m-lg, .btn.p-lg { height: 38px; padding: 0 18px; font-size: var(--t-base); }
+
+  .btn-primary  { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary{ background: rgba(255,255,255,.06); border-color: var(--line); color: var(--text); }
+  .btn-secondary:hover { background: rgba(255,255,255,.10); }
+  .btn-ghost    { background: transparent; color: var(--text-dim); }
+  .btn-ghost:hover { color: var(--text); background: rgba(255,255,255,.05); }
+  .btn-danger   { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+
+  /* ========== spacing scale ========== */
+  .spacing {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 22px;
+  }
+  .sp-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 240px;
+    align-items: center;
+    gap: 14px;
+    padding: 4px 0;
+  }
+  .sp-key {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+  .sp-key b { color: var(--code); font-family: inherit; }
+  .sp-bar {
+    height: 12px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    border-radius: 3px;
+    opacity: .8;
+  }
+  .sp-use {
+    color: var(--text-dimmer);
+    font-size: 11.5px;
+    text-align: right;
+  }
+
+  /* ========== preview stage ========== */
+  .stage {
+    background:
+      repeating-linear-gradient(45deg, #0d1015 0 2px, transparent 2px 14px),
+      var(--bg-overlay);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 28px 24px;
+  }
+  .stage.flat { background: var(--bg-overlay); }
+  .stage-label {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    margin-bottom: 10px;
+  }
+
+  /* ========== TABS — pattern A: side nav (vertical left rail) ========== */
+  .side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 220px;
+    padding: 8px;
+    background: var(--bg-1);
+    border-right: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 12px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+    position: relative;
+    text-align: left;
+    transition: all .15s ease;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,.04); }
+  .nav-item.active {
+    color: var(--text);
+    background: rgba(139,92,246,.10);
+  }
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    border-radius: 0 3px 3px 0;
+  }
+  .nav-item .glyph {
+    width: 18px; text-align: center;
+    color: var(--text-dimmer);
+    font-family: ui-monospace, Menlo, monospace;
+  }
+  .nav-item.active .glyph { color: var(--accent); }
+  .nav-item .count {
+    margin-left: auto;
+    background: rgba(255,255,255,.06);
+    color: var(--text-dim);
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-family: ui-monospace, Menlo, monospace;
+  }
+  .nav-item.active .count { background: rgba(139,92,246,.18); color: #c4b3f5; }
+
+  /* ========== TABS — pattern B: segmented sub-tabs ========== */
+  .tabs-sub {
+    display: inline-flex;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .tab-s {
+    height: 26px;
+    padding: 0 12px;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: var(--t-xs);
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: all .15s ease;
+  }
+  .tab-s:hover { color: var(--text); }
+  .tab-s.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+  }
+
+  /* ========== TABS — pattern C: in-modal pill ========== */
+  .pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .pill {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-1);
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: var(--t-xs);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all .15s ease;
+  }
+  .pill:hover { color: var(--text); }
+  .pill.active {
+    background: rgba(139,92,246,.16);
+    border-color: var(--accent);
+    color: #d2c4f7;
+  }
+
+  /* ========== TABS — pattern D: wizard steps ========== */
+  .wizard {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .wiz-step {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text-dimmer);
+    font-size: var(--t-xs);
+    font-family: ui-monospace, Menlo, monospace;
+    letter-spacing: 0.04em;
+  }
+  .wiz-step .dot {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    color: var(--text-dimmer);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 600;
+  }
+  .wiz-step.done .dot {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent; color: #fff;
+  }
+  .wiz-step.active .dot {
+    background: rgba(139,92,246,.2);
+    border-color: var(--accent); color: #c4b3f5;
+  }
+  .wiz-step.active { color: var(--text); }
+  .wiz-step.done { color: var(--text-dim); }
+  .wiz-line {
+    width: 32px; height: 1px;
+    background: var(--line);
+    margin: 0 6px;
+  }
+  .wiz-line.done { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+  /* ========== page header ========== */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .page-header h2 {
+    margin: 0 0 4px;
+    font-size: var(--t-3xl);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .page-header .pg-sub {
+    margin: 0; color: var(--text-dim); font-size: var(--t-base);
+  }
+  .page-actions { display: flex; gap: 8px; align-items: center; }
+
+  /* ========== section header ========== */
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 12px;
+  }
+  .section-header h3 {
+    margin: 0; font-size: var(--t-xl); font-weight: 600;
+  }
+  .count-badge {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: var(--t-xs);
+    color: var(--text-dim);
+    background: rgba(255,255,255,.05);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .section-header .right { margin-left: auto; display: flex; gap: 6px; }
+
+  /* ========== toolbar ========== */
+  .toolbar {
+    display: flex; align-items: center; gap: 12px;
+    height: 44px;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 12px;
+  }
+  .toolbar-input {
+    flex: 1;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: var(--bg-2);
+    color: var(--text);
+    font-size: var(--t-sm);
+    font-family: inherit;
+    outline: none;
+  }
+  .toolbar-input:focus { border-color: var(--accent); }
+  .toolbar-input::placeholder { color: var(--text-dimmer); }
+  .toolbar-select {
+    height: 28px; padding: 0 10px 0 12px;
+    border-radius: 6px; border: 1px solid var(--line);
+    background: var(--bg-2); color: var(--text-dim);
+    font-size: var(--t-sm); font-family: inherit;
+    appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
+      linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
+    background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+    background-size: 4px 4px;
+    background-repeat: no-repeat;
+    padding-right: 24px;
+  }
+  .toolbar-divider { width: 1px; height: 20px; background: var(--line); }
+  .toolbar-meta {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: var(--t-xs);
+    color: var(--text-dimmer);
+    margin-left: auto;
+  }
+
+  /* ========== list rows ========== */
+  .list {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line-soft);
+    cursor: pointer;
+    transition: background .12s ease;
+    position: relative;
+  }
+  .row:last-child { border-bottom: none; }
+  .row:hover { background: rgba(255,255,255,.03); }
+  .row.active { background: rgba(139,92,246,.06); }
+  .row.active::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; background: var(--accent);
+  }
+  .row .check {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--line);
+    border-radius: 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--good);
+  }
+  .row.done .check {
+    background: rgba(110,192,122,.16);
+    border-color: var(--good);
+  }
+  .row .title {
+    color: var(--text);
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+  .row.done .title {
+    color: var(--text-dimmer);
+    text-decoration: line-through;
+  }
+  .row .meta {
+    color: var(--text-dim);
+    font-size: var(--t-xs);
+    font-family: ui-monospace, Menlo, monospace;
+  }
+  .row .tag {
+    display: inline-flex; align-items: center;
+    height: 22px; padding: 0 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-family: ui-monospace, Menlo, monospace;
+    background: rgba(255,255,255,.05);
+    color: var(--text-dim);
+  }
+  .row .tag.imp { background: rgba(246,197,68,.12); color: #f6c544; }
+  .row .tag.season { background: rgba(139,92,246,.12); color: #c4b3f5; }
+
+  /* row · two-line (day row) */
+  .row.two-line {
+    height: 72px;
+    grid-template-columns: auto 1fr auto;
+  }
+  .row.two-line .stack {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .row.two-line .stack .title { font-size: var(--t-sm); }
+  .row.two-line .stack .sub { color: var(--text-dimmer); font-size: var(--t-xs); }
+  .row.two-line .indicator {
+    display: flex; gap: 3px;
+  }
+  .row.two-line .indicator .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--line);
+  }
+  .row.two-line .indicator .dot.done { background: var(--good); }
+  .row.two-line .indicator .dot.miss { background: var(--bad); }
+
+  /* ========== misc ========== */
+  .callout {
+    background: rgba(139,92,246,.08);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px; color: var(--text-dim);
+    margin-top: 16px;
+  }
+  .callout b { color: var(--text); }
+  .callout.warn { background: rgba(240,168,90,.08); border-color: var(--warn); }
+  .callout.warn b { color: #fff; }
+  .callout.note { background: rgba(255,255,255,.04); border-color: var(--text-dimmer); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  /* card preview (reference only) */
+  .card-ref {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card-ref .card-title {
+    font-size: var(--t-lg); font-weight: 600;
+    margin: 0; letter-spacing: -0.005em;
+  }
+  .card-ref .card-meta {
+    color: var(--text-dim); font-size: var(--t-xs);
+    font-family: ui-monospace, Menlo, monospace;
+  }
+  .card-ref .card-body {
+    color: var(--text-dim); font-size: var(--t-sm); line-height: 1.5; margin: 0;
+  }
+  .card-ref .card-actions { display: flex; gap: 6px; margin-top: 4px; }
+
+  .ref-label {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    margin-bottom: 8px;
+  }
+  .ref-label b { color: var(--good); }
+
+  /* sticky cross-link to compact spec */
+  .xref {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(139,92,246,.08);
+    border: 1px solid rgba(139,92,246,.3);
+    border-radius: 6px;
+    padding: 4px 10px;
+    color: #c4b3f5;
+    font-size: 12.5px;
+    text-decoration: none;
+    margin-left: 10px;
+  }
+  .xref:hover { background: rgba(139,92,246,.16); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-hdr">
+    <p class="eyebrow">Priaxis · Earth Online · App Standardization</p>
+    <h1>App Standardization Spec</h1>
+    <p class="lede">
+      One umbrella covering modals, tabs, and every shared page surface.
+      All values reference <code>theme.typography.sizes</code> and a single 4-step spacing scale.
+      Cards stay as-is — Season, Quest, and Daily are the visual benchmark; everything else aligns to them.
+    </p>
+    <div style="margin-top:18px;background:rgba(110,192,122,.08);border-left:3px solid var(--good);padding:12px 16px;border-radius:0 8px 8px 0;font-size:13px;color:var(--text-dim);max-width:780px">
+      <b style="color:#fff">Consistency check · May 16</b> — page buttons now share modal button sizes (sm 26 / md 32 / lg 38) for a single scale across the app. Type scale, spacing scale, and modal sizes (sm 500 / md 680 / lg 880) match every other doc in the system.
+    </div>
+    <div class="toc">
+      <a href="#s1">01 · Foundations</a>
+      <a href="#s2">02 · Type scale</a>
+      <a href="#s3">03 · Buttons</a>
+      <a href="#s4">04 · Spacing</a>
+      <a href="#s5">05 · Tabs (3 patterns)</a>
+      <a href="#s6">06 · Page header</a>
+      <a href="#s7">07 · Section header</a>
+      <a href="#s8">08 · Filter bar</a>
+      <a href="#s9">09 · List rows</a>
+      <a href="#s10">10 · Cards (reference)</a>
+      <a href="#s11">11 · Modals (xref)</a>
+      <a href="#s12">12 · Migration</a>
+    </div>
+  </header>
+
+  <!-- =============================================================
+       §1 FOUNDATIONS — DENSITY
+       ============================================================= -->
+  <section id="s1">
+    <div class="sec-hdr">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">Density principle</h2>
+      <span class="sec-sub">Three tiers · compact (modals) → page (general) → tight (cards)</span>
+    </div>
+
+    <p class="note">
+      Cards are the densest by design — they pack a lot in a small frame and are the visual standard.
+      Pages get more air for scanability. Modals are compact (the work surface).
+    </p>
+
+    <div class="density">
+      <div class="dens-card cards">
+        <h4>Cards <span style="color:var(--good);font-size:11px;margin-left:6px;font-family:ui-monospace,Menlo,monospace">REFERENCE</span></h4>
+        <p class="sub">Season / Quest / Daily — already standardized. Don't touch.</p>
+        <div class="vis">
+          <div class="bar long"></div><div class="bar med"></div><div class="bar long"></div><div class="bar short"></div>
+        </div>
+        <div class="tokens">
+          <span>padding · <b>14–16px</b></span>
+          <span>gap · <b>6–10px</b></span>
+          <span>title · <b>lg (18px)</b></span>
+        </div>
+      </div>
+
+      <div class="dens-card pages">
+        <h4>Pages</h4>
+        <p class="sub">Tabs, headers, toolbars, lists — roomy but not airy.</p>
+        <div class="vis">
+          <div class="bar long"></div><div class="bar med"></div><div class="bar long"></div>
+        </div>
+        <div class="tokens">
+          <span>padding · <b>24px</b></span>
+          <span>section.gap · <b>16px</b></span>
+          <span>row.gap · <b>12px</b></span>
+        </div>
+      </div>
+
+      <div class="dens-card modals">
+        <h4>Modals</h4>
+        <p class="sub">Compact work surface. <a href="Modal Standardization Spec v2 - Compact.html" class="xref">compact modal spec →</a></p>
+        <div class="vis">
+          <div class="bar long"></div><div class="bar long"></div><div class="bar med"></div><div class="bar long"></div>
+        </div>
+        <div class="tokens">
+          <span>padding · <b>14/18px</b></span>
+          <span>section.gap · <b>12px</b></span>
+          <span>row.gap · <b>8px</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §2 TYPE SCALE
+       ============================================================= -->
+  <section id="s2">
+    <div class="sec-hdr">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Type scale</h2>
+      <span class="sec-sub"><code>theme.typography.sizes</code> · all 7 tiers · roles per surface</span>
+    </div>
+
+    <div class="scale">
+      <div class="scale-row head">
+        <div>Tier</div><div>Value</div><div>Sample</div><div>Used by</div>
+      </div>
+
+      <div class="scale-row">
+        <div class="tier-name">xs</div>
+        <div class="tier-vals"><span class="rem">0.75rem</span><span class="px">12px</span></div>
+        <div style="font-size:var(--t-xs)">Meta · labels · captions · table headers</div>
+        <div class="tier-roles">
+          <span class="role-chip modal">modal · label / hint</span>
+          <span class="role-chip page">page · meta / count</span>
+          <span class="role-chip">in-modal pill</span>
+          <span class="role-chip">sub-tab</span>
+        </div>
+      </div>
+
+      <div class="scale-row">
+        <div class="tier-name">sm</div>
+        <div class="tier-vals"><span class="rem">0.875rem</span><span class="px">14px</span></div>
+        <div style="font-size:var(--t-sm)">Default working text — controls, buttons, body, section titles in modals</div>
+        <div class="tier-roles">
+          <span class="role-chip modal">modal · body / control / section</span>
+          <span class="role-chip page">page · row / button</span>
+          <span class="role-chip">primary tab</span>
+        </div>
+      </div>
+
+      <div class="scale-row">
+        <div class="tier-name">base</div>
+        <div class="tier-vals"><span class="rem">1rem</span><span class="px">16px</span></div>
+        <div style="font-size:var(--t-base)">Page body / subtitle — prose, long-form content</div>
+        <div class="tier-roles">
+          <span class="role-chip page">page · subtitle / prose</span>
+        </div>
+      </div>
+
+      <div class="scale-row">
+        <div class="tier-name">lg</div>
+        <div class="tier-vals"><span class="rem">1.125rem</span><span class="px">18px</span></div>
+        <div style="font-size:var(--t-lg)">Card titles</div>
+        <div class="tier-roles">
+          <span class="role-chip card">card · title</span>
+        </div>
+      </div>
+
+      <div class="scale-row">
+        <div class="tier-name">xl</div>
+        <div class="tier-vals"><span class="rem">1.25rem</span><span class="px">20px</span></div>
+        <div style="font-size:var(--t-xl); font-weight:600">Modal title · page section title</div>
+        <div class="tier-roles">
+          <span class="role-chip modal">modal · title</span>
+          <span class="role-chip page">page · section title</span>
+        </div>
+      </div>
+
+      <div class="scale-row">
+        <div class="tier-name">2xl</div>
+        <div class="tier-vals"><span class="rem">1.5rem</span><span class="px">24px</span></div>
+        <div style="font-size:var(--t-2xl); font-weight:700">Page hero (rare)</div>
+        <div class="tier-roles">
+          <span class="role-chip page">page · hero (rare)</span>
+        </div>
+      </div>
+
+      <div class="scale-row">
+        <div class="tier-name">3xl</div>
+        <div class="tier-vals"><span class="rem">2rem</span><span class="px">32px</span></div>
+        <div style="font-size:var(--t-3xl); font-weight:700; letter-spacing:-0.01em">Page title</div>
+        <div class="tier-roles">
+          <span class="role-chip page">page · title</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Modals use 3 tiers</b> (xs · sm · xl). <b>Cards use 3 tiers</b> (xs · sm · lg). <b>Pages use 5–6 tiers</b> (xs · sm · base · xl · 2xl · 3xl). Same 7-tier source — different draws.
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §3 BUTTONS
+       ============================================================= -->
+  <section id="s3">
+    <div class="sec-hdr">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">Buttons · single system</h2>
+      <span class="sec-sub">Three sizes — same everywhere, contextual default</span>
+    </div>
+
+    <p class="note">
+      One button component, three sizes. Modals default to <code>md</code> for primary actions;
+      pages default to <code>md</code> for actions, with <code>sm</code> for inline / row-level controls.
+      Reserve <code>lg</code> for solitary celebratory CTAs (Daily review save, year reflection).
+    </p>
+
+    <div class="btnpair">
+      <div class="btnpair-row head" style="grid-template-columns:80px 1fr 1fr">
+        <div>Size</div><div>Sample</div><div>Geometry</div>
+      </div>
+
+      <div class="btnpair-row" style="grid-template-columns:80px 1fr 1fr">
+        <div class="size-label">sm</div>
+        <div class="btnpair-cell" style="gap:8px;flex-wrap:wrap">
+          <button class="btn m-sm btn-primary">Apply</button>
+          <button class="btn m-sm btn-secondary">Filter</button>
+          <button class="btn m-sm btn-ghost">Cancel</button>
+          <button class="btn m-sm btn-danger">Delete</button>
+        </div>
+        <div class="btnpair-cell">
+          <span class="geo">26 · xs (12) · pad 10<br/><span style="color:var(--text-dim)">inline rows · toolbar · dense lists</span></span>
+        </div>
+      </div>
+
+      <div class="btnpair-row" style="grid-template-columns:80px 1fr 1fr">
+        <div class="size-label">md</div>
+        <div class="btnpair-cell" style="gap:8px;flex-wrap:wrap">
+          <button class="btn m-md btn-primary">Save changes</button>
+          <button class="btn m-md btn-secondary">Cancel</button>
+          <button class="btn m-md btn-danger">Delete</button>
+        </div>
+        <div class="btnpair-cell">
+          <span class="geo">32 · sm (14) · pad 14<br/><span style="color:var(--text-dim)">DEFAULT · modal footers · page header actions</span></span>
+        </div>
+      </div>
+
+      <div class="btnpair-row" style="grid-template-columns:80px 1fr 1fr">
+        <div class="size-label">lg</div>
+        <div class="btnpair-cell">
+          <button class="btn m-lg btn-primary">Save daily review</button>
+        </div>
+        <div class="btnpair-cell">
+          <span class="geo">38 · base (16) · pad 18<br/><span style="color:var(--text-dim)">rare · single CTA on celebration / completion</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Why no page/modal split anymore:</b> the previous draft made pages one tier bigger (38/44 vs 32/38). After review, pages benefit from the same compactness modals enforce — fewer button heights to track, no visual jump when an action moves from a page header into a modal.
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §4 SPACING
+       ============================================================= -->
+  <section id="s4">
+    <div class="sec-hdr">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">Spacing scale</h2>
+      <span class="sec-sub">7 steps · same across modals + pages</span>
+    </div>
+
+    <div class="spacing">
+      <div class="sp-row"><span class="sp-key">s-1 · <b>4px</b></span><div class="sp-bar" style="width:4px"></div><span class="sp-use">field-gap · icon ↔ label</span></div>
+      <div class="sp-row"><span class="sp-key">s-2 · <b>8px</b></span><div class="sp-bar" style="width:8px"></div><span class="sp-use">modal row-gap · row group gap</span></div>
+      <div class="sp-row"><span class="sp-key">s-3 · <b>12px</b></span><div class="sp-bar" style="width:12px"></div><span class="sp-use">modal section-gap · page row-gap</span></div>
+      <div class="sp-row"><span class="sp-key">s-4 · <b>16px</b></span><div class="sp-bar" style="width:16px"></div><span class="sp-use">page section-gap · card padding</span></div>
+      <div class="sp-row"><span class="sp-key">s-5 · <b>20px</b></span><div class="sp-bar" style="width:20px"></div><span class="sp-use">page-header bottom · section-header bottom</span></div>
+      <div class="sp-row"><span class="sp-key">s-6 · <b>24px</b></span><div class="sp-bar" style="width:24px"></div><span class="sp-use">page padding · between major page blocks</span></div>
+      <div class="sp-row"><span class="sp-key">s-8 · <b>32px</b></span><div class="sp-bar" style="width:32px"></div><span class="sp-use">page-top padding · header → first block</span></div>
+    </div>
+
+    <div class="callout">
+      <b>Pages get <code>16px</code> as their default gap; modals get <code>8–12px</code></b>. That single step difference is what makes pages feel roomier without making them airy.
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §5 TABS — 3 PATTERNS
+       ============================================================= -->
+  <section id="s5">
+    <div class="sec-hdr">
+      <span class="sec-num">05</span>
+      <h2 class="sec-title">Tabs · three patterns</h2>
+      <span class="sec-sub">One token family, three uses</span>
+    </div>
+
+    <p class="note">
+      All three tab patterns share font (sm or xs) and indicator color (accent gradient). They differ in chrome and weight, picked by where they live. Don't invent a fourth.
+    </p>
+
+    <!-- pattern A -->
+    <h3 class="sub">A · Side nav <span class="tag">app left rail</span></h3>
+    <div class="stage flat">
+      <div class="stage-label">Vertical left rail · 220px wide · 36px items · accent left-bar indicator</div>
+      <div style="display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg-overlay);min-height:300px">
+        <nav class="side-nav">
+          <button class="nav-item"><span class="glyph">S</span> Season</button>
+          <button class="nav-item"><span class="glyph">Q</span> Quest</button>
+          <button class="nav-item active"><span class="glyph">D</span> Daily <span class="count">7</span></button>
+          <button class="nav-item"><span class="glyph">R</span> Reflection</button>
+          <button class="nav-item"><span class="glyph">★</span> Reward</button>
+          <button class="nav-item"><span class="glyph">F</span> Forecast</button>
+        </nav>
+        <div style="flex:1;padding:24px;display:flex;align-items:center;justify-content:center;color:var(--text-dimmer);font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:0.1em">[ page content ]</div>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Tokens:</b> rail width 220 · item height 36 · padding 0 12 · text sm (14) · active <code>3px</code> accent left-bar + <code>10%</code> accent bg · inactive text-dim · optional <code>glyph</code> (mono letter or icon, 18px column) and <code>count</code> chip (xs, mono).
+    </div>
+
+    <!-- pattern B -->
+    <h3 class="sub">B · Sub-tabs <span class="tag">period switcher / mode switcher</span></h3>
+    <div class="stage flat">
+      <div class="stage-label">Segmented pill · 32px container · fills with accent on active</div>
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+        <div class="tabs-sub">
+          <button class="tab-s">Week</button>
+          <button class="tab-s active">Month</button>
+          <button class="tab-s">Quarter</button>
+          <button class="tab-s">Year</button>
+        </div>
+        <div class="tabs-sub">
+          <button class="tab-s active">Active</button>
+          <button class="tab-s">Archived</button>
+        </div>
+        <div class="tabs-sub">
+          <button class="tab-s">Grid</button>
+          <button class="tab-s active">List</button>
+        </div>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Tokens:</b> outer 32 · inner buttons 26 · text xs (12) · padding 0 12 · radius 5 · active accent gradient. Used for the Reflection period switcher and any in-page view-mode toggle.
+    </div>
+
+    <!-- pattern C -->
+    <h3 class="sub">C · In-modal pills <span class="tag">option selector inside forms</span></h3>
+    <div class="stage flat">
+      <div class="stage-label">Pill row · 26px · accent border + tint on active</div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-width:560px">
+        <div class="pills">
+          <span class="pill">⚡ Quick</span>
+          <span class="pill active">◐ Medium</span>
+          <span class="pill">◯ Long</span>
+        </div>
+        <div class="pills">
+          <span class="pill active">Creative</span>
+          <span class="pill">Tax</span>
+          <span class="pill">Maintenance</span>
+        </div>
+        <div class="pills">
+          <span class="pill">None</span>
+          <span class="pill active">Season</span>
+          <span class="pill">Main quest</span>
+        </div>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Tokens:</b> height 26 · radius 999 · text xs (12) · padding 0 10 · active = accent border + 16% accent tint + #d2c4f7 text. Use inside modal forms; never on pages — use sub-tabs (pattern B) instead.
+    </div>
+
+    <!-- pattern D dropped -->
+    <div class="callout note" style="margin-top:24px">
+      <b>Note · wizard steps not used.</b> <code>SeasonWizardModal</code> is the live Create/Edit Season modal but renders as a single-page form, so no step indicator is needed. If a future onboarding flow needs steps, derive the pattern from segmented sub-tabs (B) plus a progress affordance — don't add a fourth tab variant.
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §6 PAGE HEADER
+       ============================================================= -->
+  <section id="s6">
+    <div class="sec-hdr">
+      <span class="sec-num">06</span>
+      <h2 class="sec-title">Page header</h2>
+      <span class="sec-sub">Title + actions · same shape every tab</span>
+    </div>
+
+    <div class="stage">
+      <div class="stage-label">tab top · 3xl title · md actions · 20px bottom margin</div>
+      <div class="page-header">
+        <div>
+          <h2>Quest</h2>
+          <p class="pg-sub">3 active · 1 paused · last updated Tuesday</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn p-md btn-secondary">Filter</button>
+          <button class="btn p-md btn-primary">Create quest</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Tokens:</b> title <code>theme.sizes.3xl</code> (32px, weight 700) · subtitle <code>theme.sizes.base</code> (16px, text-dim) · button <code>md</code> (32px) · bottom padding <code>s-5</code> (20px) · optional 1px border-bottom.
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §7 SECTION HEADER
+       ============================================================= -->
+  <section id="s7">
+    <div class="sec-hdr">
+      <span class="sec-num">07</span>
+      <h2 class="sec-title">Section header</h2>
+      <span class="sec-sub">Group title inside a page</span>
+    </div>
+
+    <div class="stage">
+      <div class="stage-label">xl title · optional count badge · optional inline actions</div>
+      <div class="section-header">
+        <h3>Today's tasks</h3>
+        <span class="count-badge">3 of 7</span>
+        <div class="right">
+          <button class="btn p-sm btn-secondary">+ Add task</button>
+        </div>
+      </div>
+      <div style="height:80px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-dimmer);font-family:ui-monospace,Menlo,monospace;font-size:12px">
+        [ section content ]
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Tokens:</b> title <code>theme.sizes.xl</code> (20px, weight 600) · count <code>theme.sizes.xs</code> in a rounded chip · inline actions <code>sm</code> (secondary or ghost) · bottom margin <code>s-3</code> (12px).
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §8 FILTER BAR
+       ============================================================= -->
+  <section id="s8">
+    <div class="sec-hdr">
+      <span class="sec-num">08</span>
+      <h2 class="sec-title">Filter bar</h2>
+      <span class="sec-sub">For when a list outgrows the page — provisioned, not yet in use</span>
+    </div>
+
+    <p class="note">
+      Not in the app today. Reserved for when any tab's primary list exceeds ~20 items (Quest list with many seasons, Forecast archive, Reward redeemed history). Pattern + tokens defined now so the first place that needs it can drop in <code>&lt;FilterBar&gt;</code> instead of hand-rolling.
+    </p>
+
+    <div class="stage">
+      <div class="stage-label">44px container · 28px controls · 12px gap · sits above a list</div>
+      <div class="toolbar">
+        <input class="toolbar-input" placeholder="Search tasks…" />
+        <div class="toolbar-divider"></div>
+        <select class="toolbar-select"><option>All effort</option></select>
+        <select class="toolbar-select"><option>All types</option></select>
+        <select class="toolbar-select"><option>Any link</option></select>
+        <div class="toolbar-divider"></div>
+        <select class="toolbar-select"><option>Sort: Priority</option></select>
+        <span class="toolbar-meta">7 of 12</span>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Tokens:</b> outer 44 · inner controls 28 · radius 6 · text sm · dividers <code>line</code> 20×1. Same <code>toolbar-select</code> can be used standalone wherever a control needs to feel embedded rather than free-floating.
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §9 LIST ROWS
+       ============================================================= -->
+  <section id="s9">
+    <div class="sec-hdr">
+      <span class="sec-num">09</span>
+      <h2 class="sec-title">List rows</h2>
+      <span class="sec-sub">Task row · for archive / search / expanded-quest lists</span>
+    </div>
+
+    <p class="note">
+      Daily tab keeps its matrix view — unchanged. This pattern is reserved for any other place tasks appear as a list (archived tasks, search results, the expanded task list inside a quest card, forecast history).
+    </p>
+
+    <h3 class="sub">Task row <span class="tag">single-line · 56px · list contexts only</span></h3>
+    <div class="stage">
+      <div class="stage-label">leading check · title · tags · meta</div>
+      <div class="list">
+        <div class="row done">
+          <div class="check">✓</div>
+          <div class="title">Ship the new modal spec</div>
+          <span class="tag imp">★ important</span>
+          <span class="meta">Q · ⚡ quick</span>
+        </div>
+        <div class="row active">
+          <div class="check"></div>
+          <div class="title">Standardize all modals</div>
+          <span class="tag season">Winter ’26</span>
+          <span class="meta">M · ◐ medium</span>
+        </div>
+        <div class="row">
+          <div class="check"></div>
+          <div class="title">Backfill habit data</div>
+          <span class="tag">Tax</span>
+          <span class="meta">L · ◯ long</span>
+        </div>
+        <div class="row">
+          <div class="check"></div>
+          <div class="title">Review Q2 forecast accuracy</div>
+          <span class="tag">Maintenance</span>
+          <span class="meta">M · ◐ medium</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Tokens:</b> height 56 · padding 0 16 · title <code>sm</code> · meta <code>xs</code> mono · tag chip 22h <code>xs</code> mono · hover bg.tertiary · active <code>3px</code> accent left-border + <code>6%</code> accent bg.
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §10 CARDS (REFERENCE)
+       ============================================================= -->
+  <section id="s10">
+    <div class="sec-hdr">
+      <span class="sec-num">10</span>
+      <h2 class="sec-title">Cards · reference (do not modify)</h2>
+      <span class="sec-sub">Season / Quest / Daily are the visual benchmark</span>
+    </div>
+
+    <p class="note">
+      Cards are <em>out of scope</em> for this rollout — they're the standard everything else aligns to.
+      Captured here so the type, padding, and corner-radius they establish are documented and reused.
+    </p>
+
+    <div class="grid-2">
+      <div>
+        <div class="ref-label"><b>SEASON CARD</b> · benchmark</div>
+        <div class="card-ref">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+            <h3 class="card-title">Winter ’26 · Foundations</h3>
+            <span style="font-size:var(--t-xs);color:var(--text-dimmer);font-family:ui-monospace,Menlo,monospace">Dec → Mar</span>
+          </div>
+          <div class="card-meta">7 quests · 42 tasks · 68% complete</div>
+          <p class="card-body">Stand up a real design system. Ship the compact modal spec, tabs, page header. Land the Reflection refactor by end of Feb.</p>
+          <div style="display:flex;gap:6px;margin-top:4px">
+            <span class="tag" style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:10.5px;background:rgba(110,192,122,.12);color:var(--good);font-family:ui-monospace,Menlo,monospace">on track</span>
+            <span class="tag" style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:10.5px;background:rgba(139,92,246,.12);color:#c4b3f5;font-family:ui-monospace,Menlo,monospace">important</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ref-label"><b>QUEST CARD</b> · benchmark</div>
+        <div class="card-ref">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+            <h3 class="card-title">Standardize all modals</h3>
+            <span style="font-size:var(--t-xs);color:var(--text-dimmer);font-family:ui-monospace,Menlo,monospace">5 / 8 DoD</span>
+          </div>
+          <div class="card-meta">Linked to Winter ’26 · due Fri</div>
+          <p class="card-body">Snap token values, ship primitives, refactor Reflection ReviewModal, document Tabs.</p>
+          <div style="display:flex;gap:6px;margin-top:4px">
+            <span class="tag" style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:10.5px;background:rgba(246,197,68,.12);color:#f6c544;font-family:ui-monospace,Menlo,monospace">★ important</span>
+            <span class="tag" style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:10.5px;background:rgba(255,255,255,.05);color:var(--text-dim);font-family:ui-monospace,Menlo,monospace">creative</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout note">
+      <b>What cards establish for the rest of the app:</b> radius <code>10px</code> · padding <code>14–16px</code> · title <code>lg (18px)</code> weight 600 · body <code>sm (14px)</code> text-dim · meta <code>xs (12px)</code> mono dimmer · tag chip 22h <code>xs</code> mono. Used as reference values in <a href="#s2">§2</a>, <a href="#s9">§9</a>.
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §11 MODALS (XREF)
+       ============================================================= -->
+  <section id="s11">
+    <div class="sec-hdr">
+      <span class="sec-num">11</span>
+      <h2 class="sec-title">Modals · cross-reference</h2>
+      <span class="sec-sub">Compact spec is the authoritative source</span>
+    </div>
+
+    <p class="note">
+      All modal tokens — container, type, controls, buttons, primitives — live in the Compact Modal Spec.
+      This umbrella spec consumes them; don't duplicate values.
+    </p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px">
+      <a href="Modal Standardization Spec v2 - Compact.html" style="text-decoration:none">
+        <div style="background:var(--bg-1);border:1px solid var(--line);border-radius:10px;padding:18px;transition:border-color .15s ease" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--line)'">
+          <div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--text-dimmer);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px">Authoritative</div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px">Compact Modal Spec</div>
+          <div style="color:var(--text-dim);font-size:13px">All modal tokens, button sizes, primitives.</div>
+        </div>
+      </a>
+      <a href="Reusable Modal Components.html" style="text-decoration:none">
+        <div style="background:var(--bg-1);border:1px solid var(--line);border-radius:10px;padding:18px;transition:border-color .15s ease" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--line)'">
+          <div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--text-dimmer);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px">Components</div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px">Reusable Modal Components</div>
+          <div style="color:var(--text-dim);font-size:13px">ModalSection · ModalField · ModalActions · Review shell.</div>
+        </div>
+      </a>
+      <a href="Modal Audit & Inventory.html" style="text-decoration:none">
+        <div style="background:var(--bg-1);border:1px solid var(--line);border-radius:10px;padding:18px;transition:border-color .15s ease" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--line)'">
+          <div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--text-dimmer);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px">Audit</div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px">Modal Audit &amp; Inventory</div>
+          <div style="color:var(--text-dim);font-size:13px">Per-modal map · bugs · feature gaps.</div>
+        </div>
+      </a>
+      <a href="Font Standardization.html" style="text-decoration:none">
+        <div style="background:var(--bg-1);border:1px solid var(--line);border-radius:10px;padding:18px;transition:border-color .15s ease" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--line)'">
+          <div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--text-dimmer);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px">Type</div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px">Font Standardization</div>
+          <div style="color:var(--text-dim);font-size:13px">7-tier scale · roles · weights · families.</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       §12 MIGRATION
+       ============================================================= -->
+  <section id="s12">
+    <div class="sec-hdr">
+      <span class="sec-num">12</span>
+      <h2 class="sec-title">Migration map</h2>
+      <span class="sec-sub">What's new, what's renamed, what's deleted</span>
+    </div>
+
+    <div style="background:var(--bg-1);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:ui-monospace,Menlo,monospace;font-size:12.5px">
+      <div style="display:grid;grid-template-columns:240px 1fr 1fr;background:var(--bg-2);padding:10px 18px;font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dimmer)">
+        <div>Area</div><div>Before</div><div>After</div>
+      </div>
+
+      <div style="padding:12px 18px;display:grid;grid-template-columns:240px 1fr 1fr;border-bottom:1px solid var(--line-soft)">
+        <div>Side nav (left rail)</div>
+        <div style="color:var(--bad)">free-form per app</div>
+        <div style="color:var(--good)">&lt;SideNav&gt; · 220px · 36px items · accent left-bar</div>
+      </div>
+      <div style="padding:12px 18px;display:grid;grid-template-columns:240px 1fr 1fr;border-bottom:1px solid var(--line-soft)">
+        <div>PeriodSwitcher</div>
+        <div style="color:var(--bad)">one-off styled component</div>
+        <div style="color:var(--good)">&lt;Tabs.Segmented&gt; · 32px · accent gradient active</div>
+      </div>
+      <div style="padding:12px 18px;display:grid;grid-template-columns:240px 1fr 1fr;border-bottom:1px solid var(--line-soft)">
+        <div>In-modal pill rows</div>
+        <div style="color:var(--bad)">per-modal Pill component</div>
+        <div style="color:var(--good)">&lt;Tabs.Pills&gt; or &lt;PillGroup&gt; · 26px · accent tint</div>
+      </div>
+      <div style="padding:12px 18px;display:grid;grid-template-columns:240px 1fr 1fr;border-bottom:1px solid var(--line-soft)">
+        <div>Page header</div>
+        <div style="color:var(--bad)">inline per-page jsx</div>
+        <div style="color:var(--good)">&lt;PageHeader title subtitle actions/&gt;</div>
+      </div>
+      <div style="padding:12px 18px;display:grid;grid-template-columns:240px 1fr 1fr;border-bottom:1px solid var(--line-soft)">
+        <div>Section header</div>
+        <div style="color:var(--bad)">free-form h3s</div>
+        <div style="color:var(--good)">&lt;SectionHeader title count actions/&gt;</div>
+      </div>
+      <div style="padding:12px 18px;display:grid;grid-template-columns:240px 1fr 1fr;border-bottom:1px solid var(--line-soft)">
+        <div>Filter bar</div>
+        <div style="color:var(--text-dimmer)">not in use today</div>
+        <div style="color:var(--good)">&lt;FilterBar&gt; · provisioned for lists &gt; ~20 items</div>
+      </div>
+      <div style="padding:12px 18px;display:grid;grid-template-columns:240px 1fr 1fr;border-bottom:1px solid var(--line-soft)">
+        <div>Task row</div>
+        <div style="color:var(--bad)">styled per page</div>
+        <div style="color:var(--good)">&lt;Row variant="task"&gt; · 56px · lists only — Daily matrix unchanged</div>
+      </div>
+      <div style="padding:12px 18px;display:grid;grid-template-columns:240px 1fr 1fr;border-bottom:1px solid var(--line-soft)">
+        <div>Button sizes (unified)</div>
+        <div style="color:var(--bad)">page 32/38/44 · modal 26/32/38</div>
+        <div style="color:var(--good)">single · sm 26 / md 32 / lg 38 — everywhere</div>
+      </div>
+      <div style="padding:12px 18px;display:grid;grid-template-columns:240px 1fr 1fr">
+        <div>Cards</div>
+        <div style="color:var(--good)">already standard</div>
+        <div style="color:var(--text-dim)">unchanged · referenced</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Suggested order:</b>
+      (1) ship the Compact Modal tokens (Track A from the Modal Spec) ·
+      (2) extract <code>&lt;Tabs.Primary&gt;</code> and adopt across the 6 top-level pages ·
+      (3) extract <code>&lt;Tabs.Segmented&gt;</code> and replace the <code>PeriodSwitcher</code> styled component ·
+      (4) <code>&lt;PageHeader&gt;</code> + <code>&lt;SectionHeader&gt;</code> together in one PR ·
+      (5) <code>&lt;Toolbar&gt;</code> and <code>&lt;Row&gt;</code> last — they touch the most files.
+    </div>
+
+  </section>
+
+</div>
+</body>
+</html>

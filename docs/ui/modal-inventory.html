@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Earth Online — Modal Inventory</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #334155;
+    --card: #1a2436;
+    --modal: #1e293b;
+    --border: rgba(148,163,184,0.2);
+    --border-strong: rgba(148,163,184,0.35);
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-faint: #64748b;
+    --accent-purple: #a78bfa;
+    --accent-blue: #60a5fa;
+    --accent-pink: #f472b6;
+    --accent-green: #34d399;
+    --accent-amber: #fbbf24;
+    --accent-red: #f87171;
+    --gradient: linear-gradient(135deg, #a78bfa, #60a5fa);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .page {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    margin: 0 0 4px;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: inline-block;
+  }
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin: 0 0 20px;
+  }
+
+  /* Tab section headers */
+  .tab-section {
+    margin: 32px 0 12px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 2px solid var(--border-strong);
+    padding-bottom: 8px;
+  }
+  .tab-section .tab-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .tab-section .tab-count {
+    color: var(--text-faint);
+    font-size: 0.78rem;
+  }
+  .tab-section .tab-icon {
+    font-size: 1.2rem;
+  }
+  .tab-section .tab-hint {
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    margin-left: auto;
+    font-weight: 400;
+  }
+
+  h2 {
+    margin: 36px 0 14px;
+    font-size: 1.05rem;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  h2 .count {
+    color: var(--text-faint);
+    font-weight: 400;
+    font-size: 0.85rem;
+    margin-left: 6px;
+  }
+
+  /* Changelog */
+  .changelog {
+    background: rgba(52,211,153,0.08);
+    border: 1px solid rgba(52,211,153,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    font-size: 0.85rem;
+    color: #6ee7b7;
+    line-height: 1.55;
+  }
+  .changelog strong { color: var(--accent-green); }
+  .changelog code {
+    background: rgba(15,23,42,0.6);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 0.8rem;
+    color: var(--accent-amber);
+  }
+
+  /* Issues / bugs callout */
+  .issues {
+    background: rgba(248,113,113,0.06);
+    border: 1px solid rgba(248,113,113,0.3);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    color: var(--text);
+    font-size: 0.85rem;
+  }
+  .issues h3 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    color: var(--accent-red);
+  }
+  .issues ol {
+    margin: 0;
+    padding-left: 22px;
+    color: var(--text-dim);
+    line-height: 1.55;
+  }
+  .issues ol li { margin-bottom: 8px; }
+  .issues ol li strong { color: var(--text); }
+  .issues code {
+    background: rgba(15,23,42,0.6);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.8rem;
+    color: var(--accent-amber);
+  }
+  .issues .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(248,113,113,0.15);
+    color: var(--accent-red);
+    font-weight: 600;
+    margin-right: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .issues .tag.warn { background: rgba(251,191,36,0.15); color: var(--accent-amber); }
+  .issues .tag.info { background: rgba(96,165,250,0.15); color: var(--accent-blue); }
+
+  /* Stats strip */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .stat .label {
+    color: var(--text-faint);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+  .stat .num {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat .num.good { color: var(--accent-green); }
+  .stat .num.warn { color: var(--accent-amber); }
+  .stat .num.bad { color: var(--accent-red); }
+  .stat .hint {
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    margin-top: 2px;
+  }
+
+  /* Audit table */
+  .audit-table {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .audit-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .audit-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: rgba(15,23,42,0.4);
+    color: var(--text-faint);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+  }
+  .audit-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(148,163,184,0.08);
+    color: var(--text-dim);
+  }
+  .audit-table td.name {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    color: var(--text);
+    font-size: 0.78rem;
+  }
+  .audit-table td.tab {
+    color: var(--accent-purple);
+    font-weight: 600;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .audit-table td.size-md { color: var(--accent-purple); font-weight: 600; }
+  .audit-table td.size-sm { color: var(--accent-blue); font-weight: 600; }
+  .audit-table td.size-out { color: var(--accent-red); font-weight: 600; }
+  .audit-table tr:last-child td { border-bottom: none; }
+  .audit-table tr:hover td { background: rgba(167,139,250,0.04); }
+  .audit-table .ratio-target { color: var(--accent-green); }
+  .audit-table .ratio-square { color: var(--accent-amber); }
+  .audit-table .ratio-out { color: var(--accent-red); }
+  .audit-table .items { color: var(--text); font-weight: 600; }
+  .audit-table tr.section-divider td {
+    background: rgba(15,23,42,0.65);
+    color: var(--text-faint);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 8px 14px;
+  }
+
+  /* Modal cards grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card.deviation { border-color: rgba(251, 191, 36, 0.4); }
+  .card.outlier { border-color: rgba(248, 113, 113, 0.45); }
+  .card.has-issue { border-color: rgba(248, 113, 113, 0.45); box-shadow: 0 0 0 1px rgba(248,113,113,0.1); }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .card-name {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.75rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .card-trigger {
+    color: var(--accent-blue);
+    font-size: 0.7rem;
+    margin-top: 2px;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+  }
+  .card-purpose {
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+  .card-issue {
+    background: rgba(248,113,113,0.08);
+    border-left: 2px solid var(--accent-red);
+    padding: 4px 8px;
+    margin-top: 6px;
+    font-size: 0.72rem;
+    color: #fca5a5;
+    border-radius: 0 4px 4px 0;
+  }
+  .card-issue strong { color: var(--accent-red); }
+
+  /* Compact metrics row inside each card */
+  .metrics {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 0.7rem;
+  }
+  .metric {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(15,23,42,0.5);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .metric strong { color: var(--text); font-weight: 700; }
+  .metric.ratio-good { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.3); }
+  .metric.ratio-good strong { color: var(--accent-green); }
+  .metric.ratio-square { background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.25); }
+  .metric.ratio-square strong { color: var(--accent-amber); }
+  .metric.ratio-out { background: rgba(248,113,113,0.08); border-color: rgba(248,113,113,0.25); }
+  .metric.ratio-out strong { color: var(--accent-red); }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .badge {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: lowercase;
+    letter-spacing: 0.02em;
+  }
+  .badge.size-sm { background: rgba(96,165,250,0.15); color: var(--accent-blue); border: 1px solid rgba(96,165,250,0.3); }
+  .badge.size-md { background: rgba(167,139,250,0.15); color: var(--accent-purple); border: 1px solid rgba(167,139,250,0.3); }
+  .badge.deviate { background: rgba(251,191,36,0.15); color: var(--accent-amber); border: 1px solid rgba(251,191,36,0.3); }
+  .badge.outlier { background: rgba(248,113,113,0.15); color: var(--accent-red); border: 1px solid rgba(248,113,113,0.3); }
+  .badge.merge { background: rgba(96,165,250,0.15); color: var(--accent-blue); border: 1px solid rgba(96,165,250,0.3); }
+  .badge.kind { background: rgba(148,163,184,0.12); color: var(--text-dim); border: 1px solid var(--border); }
+  .badge.action { background: rgba(52,211,153,0.12); color: var(--accent-green); border: 1px solid rgba(52,211,153,0.3); }
+
+  /* Mock modal */
+  .mock-wrap {
+    display: flex;
+    justify-content: center;
+    background: rgba(0,0,0,0.25);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 16px 8px;
+    overflow: hidden;
+  }
+  .mock {
+    background: var(--modal);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+    position: relative;
+  }
+  /* scale 0.42x: sm 500→210, md 680→285, custom 720→302 */
+  .mock.size-sm { width: 210px; }
+  .mock.size-md { width: 285px; }
+  .mock.size-w720 { width: 302px; border-color: rgba(248,113,113,0.5); }
+
+  .mock-close {
+    position: absolute;
+    top: 4px; right: 4px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: rgba(107,114,128,0.25);
+    color: var(--text-faint);
+    font-size: 9px;
+    line-height: 14px;
+    text-align: center;
+    border: 1px solid #6b7280;
+  }
+  .mock-title {
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+    padding: 0 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mock-subtitle {
+    text-align: center;
+    font-size: 0.55rem;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+    margin-top: -4px;
+  }
+  .mock-section {
+    background: rgba(15,23,42,0.4);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 8px;
+    margin-bottom: 5px;
+  }
+  .mock-label {
+    font-size: 0.55rem;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+  }
+  .mock-input {
+    height: 14px;
+    background: rgba(15,23,42,0.6);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    margin-bottom: 4px;
+  }
+  .mock-input.tall { height: 26px; }
+  .mock-input.short { height: 10px; width: 60%; }
+  .mock-row { display: flex; gap: 4px; margin-bottom: 4px; }
+  .mock-row .mock-input { flex: 1; margin-bottom: 0; }
+  .mock-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 4px; }
+  .mock-grid2 .mock-input { margin-bottom: 0; }
+  .mock-pill-row { display: flex; gap: 3px; margin-bottom: 4px; }
+  .mock-pill {
+    flex: 1;
+    height: 14px;
+    border-radius: 3px;
+    background: rgba(148,163,184,0.15);
+    border: 1px solid var(--border);
+  }
+  .mock-pill.active { background: rgba(167,139,250,0.35); border-color: var(--accent-purple); }
+  .mock-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3px;
+    margin-bottom: 5px;
+  }
+  .mock-stat {
+    background: rgba(15,23,42,0.5);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 4px;
+    text-align: center;
+  }
+  .mock-stat-num { font-size: 0.7rem; font-weight: 700; color: var(--accent-purple); }
+  .mock-stat-label { font-size: 0.5rem; color: var(--text-faint); }
+  .mock-spinner {
+    width: 24px; height: 24px;
+    border: 2px solid rgba(167,139,250,0.2);
+    border-top-color: var(--accent-purple);
+    border-radius: 50%;
+    margin: 12px auto;
+  }
+  .mock-text {
+    height: 6px;
+    background: rgba(148,163,184,0.18);
+    border-radius: 2px;
+    margin-bottom: 3px;
+  }
+  .mock-text.short { width: 70%; }
+  .mock-text.medium { width: 88%; }
+  .mock-banner {
+    background: rgba(167,139,250,0.1);
+    border: 1px solid rgba(167,139,250,0.3);
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 0.55rem;
+    color: var(--accent-purple);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mock-stars {
+    display: flex; gap: 2px;
+    font-size: 0.7rem;
+    color: var(--accent-amber);
+    margin-bottom: 4px;
+  }
+  .mock-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+    padding: 4px;
+    background: rgba(15,23,42,0.7);
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+  .mock-emoji {
+    aspect-ratio: 1;
+    background: rgba(148,163,184,0.1);
+    border-radius: 2px;
+  }
+  .mock-footer {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+  .mock-btn {
+    height: 16px;
+    width: 50px;
+    border-radius: 4px;
+    background: rgba(148,163,184,0.12);
+    border: 1px solid var(--border);
+    color: var(--text-faint);
+    font-size: 0.55rem;
+    line-height: 14px;
+    text-align: center;
+  }
+  .mock-btn.primary { background: var(--gradient); border: none; color: white; }
+  .mock-btn.danger { background: linear-gradient(135deg, #ef4444, #dc2626); border: none; color: white; }
+  .mock-btn.wide { width: 100%; }
+  .mock-pill-text {
+    font-size: 0.5rem;
+    color: var(--text);
+    line-height: 14px;
+    text-align: center;
+  }
+
+  /* Patterns / opportunities */
+  .patterns {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-top: 28px;
+  }
+  .patterns h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .patterns ul, .patterns ol {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .patterns li { margin-bottom: 6px; }
+  .patterns li.done { color: #6ee7b7; }
+  .patterns li.done::marker { color: var(--accent-green); }
+  .patterns code {
+    background: rgba(15,23,42,0.6);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.78rem;
+    color: var(--accent-amber);
+  }
+  .patterns strong { color: var(--text); }
+  .patterns h4 {
+    color: var(--text);
+    font-size: 0.9rem;
+    margin: 16px 0 8px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Earth Online — Modal Inventory</h1>
+  <p class="subtitle">Organized by tab. 18 modals + 1 floating-widget set (3 surfaces) + 2 helpers + 1 dev-only. Updated 2026-05-15.</p>
+
+  <div class="changelog">
+    <strong>What changed (2026-05-15)</strong>
+    <ul style="margin:4px 0 0; padding-left:20px;">
+      <li><strong>Organized by tab.</strong> The doc mirrors the app's nav (Season · Quest · Daily · Reflection · Reward · Forecast · Top bar · Floating widget). Each modal entry names its trigger.</li>
+      <li><strong>Surfaced 3 pomodoro surfaces</strong> previously missing or misclassified: <code>PomodoroSettingsModal</code> uses shared Modal; <code>PomodoroCompletionOverlay</code> + <code>PomodoroBreakEndOverlay</code> are intentional custom overlays. The pomodoro widget floats across all tabs, so these live in their own "Floating widget" section, not under Daily.</li>
+      <li><strong>Issue list</strong> at the top is cross-linked to each affected modal card.</li>
+      <li><strong>Mock fidelity.</strong> Mocks now use the real titles ("Leave editing?", "Delete this season?", "Today's Journal", etc.) and real button labels.</li>
+      <li><strong>Helpers callout.</strong> <code>ConfirmModal</code> + <code>AlertModal</code> shown with their actual usage variants (delete · leave-editing · reset).</li>
+    </ul>
+  </div>
+
+  <!-- ========================== ISSUES ========================== -->
+  <div class="issues">
+    <h3>Open issues from the tab walkthrough</h3>
+    <ol>
+      <li><span class="tag" style="background:rgba(52,211,153,0.15);color:var(--accent-green);">fixed</span><strong>Two "Create Season" entries.</strong> Removed the <code>SeasonToolbar</code> CTA — the header <code>➕ Create</code> button is the single entry point now.</li>
+      <li><span class="tag" style="background:rgba(52,211,153,0.15);color:var(--accent-green);">fixed</span><strong>"Leave editing?" fires inconsistently on Add Task.</strong> Root cause: the inherit-importance effect mutated <code>important</code> <em>after</em> baseline capture, so the form looked dirty on open whenever the preselected quest/season's importance differed from the default <code>false</code>. Fix: bake the inherited value into the reset payload before <code>captureBaseline</code>.</li>
+      <li><span class="tag">daily</span><strong>🔄 Refresh button on Daily page does nothing visible.</strong> <code>DailyPage.tsx:302</code> wires <code>onClick={refreshTaskImportance}</code> — verify the store action actually re-runs importance scoring (not a modal issue, but flagged from the walkthrough).</li>
+      <li><span class="tag">reflection</span><strong>Reflection panes for month / quarter / year are half-built.</strong> The <code>ReviewModal</code> opens for all four periods, but the panes themselves show no aggregated data. Out of scope for the modal pass — open a separate issue for data wiring.</li>
+      <li><span class="tag warn">reward</span><strong>No "deleted history" — accidental sticker deletion is unrecoverable.</strong> Only <code>RedeemedHistory.tsx</code> exists. Add a soft-delete trash bin + a restore action; or surface a confirm-on-delete with an undo toast.</li>
+      <li><span class="tag" style="background:rgba(52,211,153,0.15);color:var(--accent-green);">fixed</span><strong><code>ForecastDetailModal</code> title overflow.</strong> Modal now uses a short <code>t('forecast.detail.title')</code> ("Forecast detail" / "预测详情"); the full question renders as a prominent Question section at the top of the body.</li>
+      <li><span class="tag info">naming</span><strong>i18n title keys still inconsistent</strong> across <code>modal_edit_title</code> / <code>entity_edit</code> / <code>edit_title</code> / nested. Pick one and migrate.</li>
+    </ol>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Modals</div><div class="num">18</div><div class="hint">+ 2 helpers, + 3 widget surfaces</div></div>
+    <div class="stat"><div class="label">Use shared Modal</div><div class="num good">17</div><div class="hint">of 18 modals</div></div>
+    <div class="stat"><div class="label">Outliers</div><div class="num warn">2</div><div class="hint">ReviewModal + dev workbench</div></div>
+    <div class="stat"><div class="label">md (1.39 ratio)</div><div class="num">5</div><div class="hint">DailySuccess + 4 forms</div></div>
+    <div class="stat"><div class="label">sm modals</div><div class="num">11</div><div class="hint">forms + read-only + settings</div></div>
+  </div>
+
+  <!-- ========================== AUDIT TABLE ========================== -->
+  <h2>Audit table <span class="count">— grouped by tab</span></h2>
+
+  <div class="audit-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Tab</th>
+          <th>Trigger</th>
+          <th>Size</th>
+          <th>W × H</th>
+          <th>Ratio</th>
+          <th>Items</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="section-divider"><td colspan="8">Season tab</td></tr>
+        <tr><td class="name">CategoryManagerModal</td><td class="tab">season</td><td>🏷️ Manage Values btn</td><td class="size-md">md</td><td>680 × 490</td><td class="ratio-target">1.39</td><td class="items">4 + N</td><td>Add/edit/delete value categories. Embeds ConfirmModal for delete.</td></tr>
+        <tr><td class="name">SeasonWizardModal <em>(create)</em></td><td class="tab">season</td><td>➕ Create btn (header)</td><td class="size-md">md</td><td>680 × 490</td><td class="ratio-target">1.39</td><td class="items">10</td><td>Single-page form (was 2-step). XP dropped.</td></tr>
+        <tr><td class="name">SeasonWizardModal <em>(edit)</em></td><td class="tab">season</td><td>Edit btn on season card</td><td class="size-md">md</td><td>680 × 490</td><td class="ratio-target">1.39</td><td class="items">10</td><td>Same component as create. Embeds 3-action Continue/Discard/SaveDraft confirm for unsaved changes.</td></tr>
+        <tr><td class="name">SeasonReviewModal</td><td class="tab">season</td><td>Complete season action</td><td class="size-sm">sm</td><td>500 × ~490</td><td class="ratio-square">1.02</td><td class="items">6</td><td>3-phase (review → analyzing → result). Used when archiving a completed season.</td></tr>
+
+        <tr class="section-divider"><td colspan="8">Quest tab</td></tr>
+        <tr><td class="name">QuestFormModal <em>(create)</em></td><td class="tab">quest</td><td>+ New Quest btn</td><td class="size-md">md</td><td>680 × 490</td><td class="ratio-target">1.39</td><td class="items">7</td><td>2-col body (single-col under 600px). DoD ↔ task bidirectional sync. Enter on DoD row appends, never submits.</td></tr>
+        <tr><td class="name">QuestFormModal <em>(edit)</em></td><td class="tab">quest</td><td>Edit btn on quest card</td><td class="size-md">md</td><td>680 × 490</td><td class="ratio-target">1.39</td><td class="items">7</td><td>Same component as create. Embeds ConfirmModal for "leave editing?" via <code>useFormModalLifecycle</code>.</td></tr>
+        <tr><td class="name">TaskFormModal <em>(add to quest)</em></td><td class="tab">quest</td><td>+ Add Task in quest card</td><td class="size-sm">sm</td><td>500 × ~490</td><td class="ratio-square">1.02</td><td class="items">8</td><td>Preselected quest/season come from the parent card. Inherited <code>important</code> is baked into baseline so immediate close no longer trips "Leave editing?".</td></tr>
+        <tr><td class="name">QuestReviewModal</td><td class="tab">quest</td><td>Mark quest complete</td><td class="size-md">md</td><td>680 × 490</td><td class="ratio-target">1.39</td><td class="items">6</td><td>3-phase. 3 inline ListInput widgets (completed challenges · what went well · could improve) + adjustment plan + satisfaction.</td></tr>
+        <tr><td class="name">DoDCompletionModal</td><td class="tab">quest</td><td>Toggle DoD checklist item</td><td class="size-sm">sm</td><td>500 × ~340</td><td class="ratio-square">1.47</td><td class="items">2</td><td>Lives in <code>src/components/</code>. Confirm last DoD or add more items.</td></tr>
+
+        <tr class="section-divider"><td colspan="8">Daily tab</td></tr>
+        <tr><td class="name">DailySuccessModal</td><td class="tab">daily</td><td>Today Success card / Daily Success btn</td><td class="size-md">md</td><td>680 × 490</td><td class="ratio-target">1.39</td><td class="items">11</td><td>Manual journal. Also handles AI draft-review mode via <code>draftId</code> prop (banner + 1–5 star rating). <strong>Same modal</strong> as Reflection "Success Journal".</td></tr>
+        <tr><td class="name">TaskFormModal <em>(no preselect)</em></td><td class="tab">daily</td><td>+ Add Task btn</td><td class="size-sm">sm</td><td>500 × ~490</td><td class="ratio-square">1.02</td><td class="items">8</td><td>Same component as quest version; opened without preselected quest/season.</td></tr>
+        <tr><td class="name">TaskReviewModal</td><td class="tab">daily</td><td>Complete task (with review)</td><td class="size-sm">sm</td><td>500 × ~280</td><td class="ratio-square">1.79</td><td class="items">2</td><td>3-phase. Satisfaction + comment → AI analyze → result. Quick/detailed mode toggle.</td></tr>
+        <tr><td class="name">HabitFormModal</td><td class="tab">daily</td><td>+ Add Habit btn / edit habit</td><td class="size-sm">sm</td><td>500 × ~490</td><td class="ratio-square">1.02</td><td class="items">9</td><td>Habit create/edit with emoji picker.</td></tr>
+        <tr><td class="name">RecurringTaskFormModal</td><td class="tab">daily</td><td>+ Add Recurring btn / edit</td><td class="size-sm">sm</td><td>500 × ~490</td><td class="ratio-square">1.02</td><td class="items">10</td><td>Recurring task create/edit.</td></tr>
+
+        <tr class="section-divider"><td colspan="8">Floating widget (cross-tab)</td></tr>
+        <tr><td class="name">PomodoroSettingsModal</td><td class="tab">widget</td><td>⚙ on pomodoro widget</td><td class="size-sm">sm</td><td>500 × ~330</td><td class="ratio-square">1.52</td><td class="items">4</td><td>Preset durations · custom · stats · reset. Embeds ConfirmModal for reset. Uses shared Modal.</td></tr>
+        <tr><td class="name">PomodoroCompletionOverlay</td><td class="tab">widget</td><td>Auto: pomodoro session ends</td><td class="size-out">custom</td><td>auto</td><td class="ratio-out">—</td><td class="items">3 btns</td><td>Intentional custom <code>styled.div</code> Overlay tied to the floating widget surface. Continue / Break / Done.</td></tr>
+        <tr><td class="name">PomodoroBreakEndOverlay</td><td class="tab">widget</td><td>Auto: break timer ends</td><td class="size-out">custom</td><td>auto</td><td class="ratio-out">—</td><td class="items">N tasks</td><td>Intentional custom Overlay. Task picker list to start next session.</td></tr>
+
+        <tr class="section-divider"><td colspan="8">Reflection tab</td></tr>
+        <tr><td class="name">ReviewModal <em>(reflection)</em></td><td class="tab">reflection</td><td>Write Review btn (per period)</td><td class="size-out">custom</td><td>720 × auto</td><td class="ratio-out">—</td><td class="items">5 × 4</td><td><strong>Outlier.</strong> Handles all 4 periods (week/month/quarter/year). Custom <code>styled.div</code> Scrim+Modal — bypasses shared Modal.</td></tr>
+        <tr><td class="name">DailySuccessModal <em>(success journal)</em></td><td class="tab">reflection</td><td>Click a day in Weekly pane</td><td class="size-md">md</td><td>680 × 490</td><td class="ratio-target">1.39</td><td class="items">11</td><td>Same component as Daily "Today Success" — opens with that day's date instead of today.</td></tr>
+
+        <tr class="section-divider"><td colspan="8">Reward tab</td></tr>
+        <tr><td class="name">RewardEditModal</td><td class="tab">reward</td><td>Click reward sticker (edit)</td><td class="size-sm">sm</td><td>500 × ~320</td><td class="ratio-square">1.56</td><td class="items">5</td><td>Edit verb · quantity · unit · emoji · raw text.</td></tr>
+
+        <tr class="section-divider"><td colspan="8">Forecast tab</td></tr>
+        <tr><td class="name">ForecastDetailModal</td><td class="tab">forecast</td><td>Click open forecast question</td><td class="size-sm">sm</td><td>500 × ~490</td><td class="ratio-square">1.02</td><td class="items">7</td><td>Read-only. Short title "Forecast detail"; full question rendered as prominent body section.</td></tr>
+
+        <tr class="section-divider"><td colspan="8">Top bar (app shell)</td></tr>
+        <tr><td class="name">SettingsModal</td><td class="tab">app</td><td>⚙ icon top-right</td><td class="size-sm">sm</td><td>500 × ~420</td><td class="ratio-square">1.19</td><td class="items">5</td><td>Theme · language · font · daily reward · Obsidian sync.</td></tr>
+        <tr><td class="name">DataManagementModal</td><td class="tab">app</td><td>Data icon top-right</td><td class="size-sm">sm</td><td>500 × ~420</td><td class="ratio-square">1.19</td><td class="items">4 + stats</td><td>Export · import · backup · reset. Embeds ConfirmModal for destructive ops.</td></tr>
+
+        <tr class="section-divider"><td colspan="8">Helpers (called from many places)</td></tr>
+        <tr><td class="name">ConfirmModal</td><td class="tab">helper</td><td>Delete · leave-editing · reset</td><td class="size-sm">sm</td><td>500 × ~180</td><td class="ratio-square">2.78</td><td class="items">1</td><td>Used by Quest delete, Season delete, leave-editing, Data reset, Pomodoro reset, Category delete.</td></tr>
+        <tr><td class="name">AlertModal</td><td class="tab">helper</td><td>Info · success · warning · error</td><td class="size-sm">sm</td><td>500 × ~220</td><td class="ratio-square">2.27</td><td class="items">1</td><td>Single-action notice. Used sparingly.</td></tr>
+
+        <tr class="section-divider"><td colspan="8">Dev-only</td></tr>
+        <tr><td class="name">TaskModalReviewWorkbench</td><td class="tab">dev</td><td>n/a (not in app nav)</td><td class="size-out">dev</td><td>n/a</td><td class="ratio-out">—</td><td class="items">n/a</td><td>Design-harness for TaskFormModal. Not reachable from the running app.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ========================== SEASON TAB ========================== -->
+  <div class="tab-section">
+    <span class="tab-icon">📜</span>
+    <span class="tab-name">Season tab</span>
+    <span class="tab-count">4 modals</span>
+    <span class="tab-hint">manage values · create/edit season · season review</span>
+  </div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">SeasonWizardModal — create</div>
+          <div class="card-trigger">trigger: ➕ Create btn (header)</div>
+        </div>
+      </div>
+      <div class="card-purpose">Single-page form (was a 2-step wizard). Renders <code>Step1BasicSmart</code> inline: name · description · category · dates · important · SMART (specific/measurable/attainable/motivation 2×2) · reward.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>md</strong></span>
+        <span class="metric ratio-good">ratio <strong>1.39</strong></span>
+        <span class="metric">items <strong>10</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-md">md</span><span class="badge action">create</span><span class="badge deviate">draft persist</span></div>
+      <div class="mock-wrap"><div class="mock size-md">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Create Season</div>
+        <div class="mock-row" style="gap:6px;">
+          <div style="flex:1;"><div class="mock-label">Name</div><div class="mock-input"></div></div>
+          <div style="flex:1;"><div class="mock-label">Category</div><div class="mock-input"></div></div>
+        </div>
+        <div class="mock-section">
+          <div class="mock-label">SMART Planning (2×2)</div>
+          <div class="mock-grid2"><div class="mock-input tall"></div><div class="mock-input tall"></div></div>
+          <div class="mock-grid2"><div class="mock-input tall"></div><div class="mock-input tall"></div></div>
+        </div>
+        <div class="mock-row"><div class="mock-input"></div><div class="mock-input"></div></div>
+        <div class="mock-footer">
+          <div class="mock-btn">Save Draft</div>
+          <div class="mock-btn">Cancel</div>
+          <div class="mock-btn primary">Create</div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">SeasonWizardModal — edit</div>
+          <div class="card-trigger">trigger: Edit on season card</div>
+        </div>
+      </div>
+      <div class="card-purpose">Same component as create, opened with an existing <code>season</code> prop. On dirty close, opens an embedded 3-action sub-modal (Continue / Discard / Save Draft).</div>
+      <div class="metrics">
+        <span class="metric">size <strong>md</strong></span>
+        <span class="metric ratio-good">ratio <strong>1.39</strong></span>
+        <span class="metric">items <strong>10</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-md">md</span><span class="badge action">edit</span><span class="badge deviate">3-action confirm</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Leave editing?</div>
+        <div class="mock-text medium" style="margin: 8px auto;"></div>
+        <div class="mock-footer">
+          <div class="mock-btn">Continue</div>
+          <div class="mock-btn danger">Discard</div>
+          <div class="mock-btn primary">Save Draft</div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">CategoryManagerModal</div>
+          <div class="card-trigger">trigger: 🏷️ Manage Values btn</div>
+        </div>
+      </div>
+      <div class="card-purpose">CRUD list for value categories (icon · name · nameEn · color). Embeds ConfirmModal for delete.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>md</strong></span>
+        <span class="metric ratio-good">ratio <strong>1.39</strong></span>
+        <span class="metric">items <strong>4 + N</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-md">md</span><span class="badge kind">list+form</span><span class="badge deviate">embeds Confirm</span></div>
+      <div class="mock-wrap"><div class="mock size-md">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Manage Values</div>
+        <div class="mock-section">
+          <div class="mock-label">Add Value</div>
+          <div class="mock-row">
+            <div class="mock-input" style="width:30px;"></div>
+            <div class="mock-input"></div>
+            <div class="mock-input"></div>
+          </div>
+          <div class="mock-pill-row"><div class="mock-pill"></div><div class="mock-pill active"></div><div class="mock-pill"></div><div class="mock-pill"></div></div>
+        </div>
+        <div class="mock-section">
+          <div class="mock-row"><div class="mock-input" style="width:30px;"></div><div class="mock-input" style="flex:1;"></div><div class="mock-input" style="width:40px;"></div></div>
+          <div class="mock-row"><div class="mock-input" style="width:30px;"></div><div class="mock-input" style="flex:1;"></div><div class="mock-input" style="width:40px;"></div></div>
+          <div class="mock-row"><div class="mock-input" style="width:30px;"></div><div class="mock-input" style="flex:1;"></div><div class="mock-input" style="width:40px;"></div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card deviation">
+      <div class="card-head">
+        <div>
+          <div class="card-name">SeasonReviewModal</div>
+          <div class="card-trigger">trigger: Complete Season action</div>
+        </div>
+      </div>
+      <div class="card-purpose">3-phase: 6 fields (challenges · went well · improve · adjustment · satisfaction · comment) → AI analyzing → result narrative.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.02</strong></span>
+        <span class="metric">items <strong>6</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge deviate">3-phase</span><span class="badge deviate">AI</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Season Review</div>
+        <div class="mock-section">
+          <div class="mock-label">What went well</div>
+          <div class="mock-input short"></div>
+          <div class="mock-input short"></div>
+        </div>
+        <div class="mock-label">Satisfaction</div>
+        <div class="mock-pill-row"><div class="mock-pill"></div><div class="mock-pill"></div><div class="mock-pill active"></div><div class="mock-pill"></div><div class="mock-pill"></div></div>
+        <div class="mock-footer"><div class="mock-btn">Cancel</div><div class="mock-btn primary">Analyze</div></div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <!-- ========================== QUEST TAB ========================== -->
+  <div class="tab-section">
+    <span class="tab-icon">⚔️</span>
+    <span class="tab-name">Quest tab</span>
+    <span class="tab-count">5 modals</span>
+    <span class="tab-hint">create/edit quest · add task · quest review · DoD checklist</span>
+  </div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">QuestFormModal — create</div>
+          <div class="card-trigger">trigger: + New Quest btn</div>
+        </div>
+      </div>
+      <div class="card-purpose">2-column body (left: title + DoD list · right: importance + season + dates + reward). Collapses to single col under 600px.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>md</strong></span>
+        <span class="metric ratio-good">ratio <strong>1.39</strong></span>
+        <span class="metric">items <strong>7</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-md">md</span><span class="badge action">create</span><span class="badge deviate">2-col body</span><span class="badge deviate">DoD ↔ task sync</span></div>
+      <div class="mock-wrap"><div class="mock size-md">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Create Quest</div>
+        <div class="mock-row" style="gap:8px;align-items:flex-start;">
+          <div style="flex:1;">
+            <div class="mock-label">Title</div>
+            <div class="mock-input"></div>
+            <div class="mock-label">Definition of Done</div>
+            <div class="mock-input short"></div>
+            <div class="mock-input short"></div>
+            <div class="mock-input short"></div>
+          </div>
+          <div style="flex:1;">
+            <div class="mock-label">Importance · Season</div>
+            <div class="mock-row" style="margin-bottom:6px;"><div class="mock-pill active"></div><div class="mock-input" style="flex:2;"></div></div>
+            <div class="mock-label">Unlock · Deadline</div>
+            <div class="mock-input"></div>
+            <div class="mock-input"></div>
+            <div class="mock-label">Reward</div>
+            <div class="mock-input"></div>
+          </div>
+        </div>
+        <div class="mock-footer"><div class="mock-btn">Cancel</div><div class="mock-btn primary">Create</div></div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">QuestFormModal — edit</div>
+          <div class="card-trigger">trigger: Edit btn on quest card</div>
+        </div>
+      </div>
+      <div class="card-purpose">Same component as create. On dirty close shows the shared ConfirmModal "Leave editing?" via <code>useFormModalLifecycle</code>.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>md</strong></span>
+        <span class="metric ratio-good">ratio <strong>1.39</strong></span>
+        <span class="metric">items <strong>7</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-md">md</span><span class="badge action">edit</span><span class="badge deviate">embeds Confirm</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Leave editing?</div>
+        <div class="mock-text medium" style="margin: 8px auto; width:80%;"></div>
+        <div class="mock-text short" style="margin: 0 auto;"></div>
+        <div class="mock-footer">
+          <div class="mock-btn">Cancel</div>
+          <div class="mock-btn primary">Discard</div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">TaskFormModal — add to quest</div>
+          <div class="card-trigger">trigger: + Add Task in quest card</div>
+        </div>
+      </div>
+      <div class="card-purpose">Same component as Daily "Add Task". Opens with the parent quest/season preselected. Inherited importance is baked into the reset payload so an immediate close on a preselected-important quest no longer trips "Leave editing?".</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.02</strong></span>
+        <span class="metric">items <strong>8</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge action">create</span><span class="badge deviate">preselect</span><span class="badge deviate">draft persist</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Add Task</div>
+        <div class="mock-label">Task name</div>
+        <div class="mock-input"></div>
+        <div class="mock-label">Effort</div>
+        <div class="mock-pill-row"><div class="mock-pill"></div><div class="mock-pill active"></div><div class="mock-pill"></div></div>
+        <div class="mock-label">Importance</div>
+        <div class="mock-pill-row"><div class="mock-pill"></div><div class="mock-pill active"></div><div class="mock-pill"></div></div>
+        <div class="mock-label">Linked quest <span style="color:var(--accent-purple);">(preselected)</span></div>
+        <div class="mock-input"></div>
+        <div class="mock-row"><div class="mock-input"></div><div class="mock-input"></div></div>
+        <div class="mock-footer"><div class="mock-btn">Cancel</div><div class="mock-btn primary">Create</div></div>
+      </div></div>
+    </div>
+
+    <div class="card deviation">
+      <div class="card-head">
+        <div>
+          <div class="card-name">QuestReviewModal</div>
+          <div class="card-trigger">trigger: Mark quest complete</div>
+        </div>
+      </div>
+      <div class="card-purpose">3-phase quest-completion review (review → analyzing → result). 3 inline ListInput widgets + adjustment plan + satisfaction.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>md</strong></span>
+        <span class="metric ratio-good">ratio <strong>1.39</strong></span>
+        <span class="metric">items <strong>6</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-md">md</span><span class="badge deviate">3-phase</span><span class="badge deviate">AI</span><span class="badge deviate">ListInput</span></div>
+      <div class="mock-wrap"><div class="mock size-md">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Quest Review</div>
+        <div class="mock-section"><div class="mock-label">Quest info</div><div class="mock-text medium"></div></div>
+        <div class="mock-row" style="gap:6px;align-items:flex-start;">
+          <div style="flex:1;">
+            <div class="mock-label">Completed challenges</div>
+            <div class="mock-input short"></div><div class="mock-input short"></div>
+          </div>
+          <div style="flex:1;">
+            <div class="mock-label">Went well</div>
+            <div class="mock-input short"></div><div class="mock-input short"></div>
+          </div>
+          <div style="flex:1;">
+            <div class="mock-label">Could improve</div>
+            <div class="mock-input short"></div>
+          </div>
+        </div>
+        <div class="mock-label">Satisfaction</div>
+        <div class="mock-pill-row"><div class="mock-pill"></div><div class="mock-pill"></div><div class="mock-pill active"></div><div class="mock-pill"></div><div class="mock-pill"></div></div>
+        <div class="mock-footer"><div class="mock-btn">Skip</div><div class="mock-btn primary">Submit</div></div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">DoDCompletionModal</div>
+          <div class="card-trigger">trigger: toggle DoD checklist item</div>
+        </div>
+      </div>
+      <div class="card-purpose">Confirms quest completion when the last DoD item is checked, or invites adding more items.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.47</strong></span>
+        <span class="metric">items <strong>2</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge kind">confirm</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">All DoD items checked!</div>
+        <div class="mock-text medium" style="margin: 0 auto;"></div>
+        <div class="mock-text short" style="margin: 0 auto;"></div>
+        <div class="mock-footer">
+          <div class="mock-btn">Add more</div>
+          <div class="mock-btn primary">Complete quest</div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <!-- ========================== DAILY TAB ========================== -->
+  <div class="tab-section">
+    <span class="tab-icon">📅</span>
+    <span class="tab-name">Daily tab</span>
+    <span class="tab-count">5 modals</span>
+    <span class="tab-hint">today success · add task · task review · habit/recurring</span>
+  </div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">DailySuccessModal</div>
+          <div class="card-trigger">trigger: Today Success card</div>
+        </div>
+      </div>
+      <div class="card-purpose">Manual daily journal. 3 successes · 3 gratitudes · 3 adventures · 3 excitements · affirmation · mood. <strong>Visual reference for the other md modals.</strong></div>
+      <div class="metrics">
+        <span class="metric">size <strong>md</strong></span>
+        <span class="metric ratio-good">ratio <strong>1.39</strong></span>
+        <span class="metric">items <strong>11</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-md">md</span><span class="badge kind">journal</span><span class="badge deviate">draft-mode</span></div>
+      <div class="mock-wrap"><div class="mock size-md">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Today's Journal</div>
+        <div class="mock-row" style="gap: 6px;">
+          <div style="flex:1;">
+            <div class="mock-label">🌟 Successes</div>
+            <div class="mock-input short"></div><div class="mock-input short"></div><div class="mock-input short"></div>
+          </div>
+          <div style="flex:1;">
+            <div class="mock-label">🙏 Gratitude</div>
+            <div class="mock-input short"></div><div class="mock-input short"></div><div class="mock-input short"></div>
+          </div>
+          <div style="flex:1;">
+            <div class="mock-label">🧭 Adventures</div>
+            <div class="mock-input short"></div><div class="mock-input short"></div><div class="mock-input short"></div>
+          </div>
+        </div>
+        <div class="mock-section" style="padding:4px 6px;"><div class="mock-label">✨ Today's affirmation</div></div>
+        <div class="mock-footer"><div class="mock-btn">Close</div><div class="mock-btn primary">Save</div></div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">TaskFormModal — no preselect</div>
+          <div class="card-trigger">trigger: + Add Task btn (toolbar)</div>
+        </div>
+      </div>
+      <div class="card-purpose">Same component as the quest version, opened with no preselected quest/season. User picks link manually.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.02</strong></span>
+        <span class="metric">items <strong>8</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge action">create</span><span class="badge deviate">draft persist</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Add Task</div>
+        <div class="mock-label">Task name</div>
+        <div class="mock-input"></div>
+        <div class="mock-label">Effort</div>
+        <div class="mock-pill-row"><div class="mock-pill"></div><div class="mock-pill active"></div><div class="mock-pill"></div></div>
+        <div class="mock-label">Link to</div>
+        <div class="mock-input"></div>
+        <div class="mock-row"><div class="mock-input"></div><div class="mock-input"></div></div>
+        <div class="mock-footer"><div class="mock-btn">Cancel</div><div class="mock-btn primary">Create</div></div>
+      </div></div>
+    </div>
+
+    <div class="card deviation">
+      <div class="card-head">
+        <div>
+          <div class="card-name">TaskReviewModal</div>
+          <div class="card-trigger">trigger: Complete task with review</div>
+        </div>
+      </div>
+      <div class="card-purpose">3-phase. Satisfaction stars + comment → AI analyzing → result narrative. Quick/detailed mode toggle.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.79</strong></span>
+        <span class="metric">items <strong>2</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge deviate">3-phase</span><span class="badge deviate">AI</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Task Done — Review</div>
+        <div class="mock-section">
+          <div class="mock-label">Satisfaction</div>
+          <div class="mock-pill-row"><div class="mock-pill"></div><div class="mock-pill"></div><div class="mock-pill active"></div><div class="mock-pill"></div><div class="mock-pill"></div></div>
+          <div class="mock-input tall"></div>
+        </div>
+        <div class="mock-footer"><div class="mock-btn">Skip</div><div class="mock-btn primary">Analyze</div></div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">HabitFormModal</div>
+          <div class="card-trigger">trigger: + Add Habit / edit habit</div>
+        </div>
+      </div>
+      <div class="card-purpose">Create/edit habit with emoji picker, frequency, target, reminder, season link.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.02</strong></span>
+        <span class="metric">items <strong>9</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge action">create/edit</span><span class="badge deviate">emoji-picker</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Create Habit</div>
+        <div class="mock-row">
+          <div style="width:30px;height:30px;background:rgba(167,139,250,0.2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;">🎯</div>
+          <div class="mock-input" style="flex:1;height:30px;"></div>
+        </div>
+        <div class="mock-emoji-grid">
+          <div class="mock-emoji"></div><div class="mock-emoji"></div><div class="mock-emoji"></div><div class="mock-emoji"></div>
+          <div class="mock-emoji"></div><div class="mock-emoji"></div><div class="mock-emoji"></div><div class="mock-emoji"></div>
+        </div>
+        <div class="mock-pill-row"><div class="mock-pill active"></div><div class="mock-pill"></div><div class="mock-pill"></div></div>
+        <div class="mock-footer"><div class="mock-btn">Cancel</div><div class="mock-btn primary">Create</div></div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">RecurringTaskFormModal</div>
+          <div class="card-trigger">trigger: + Add Recurring / edit</div>
+        </div>
+      </div>
+      <div class="card-purpose">Frequency · day-of-week or day-of-month · effort · importance · link.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.02</strong></span>
+        <span class="metric">items <strong>10</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge action">create/edit</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Add Recurring Task</div>
+        <div class="mock-input"></div>
+        <div class="mock-label">Frequency</div>
+        <div class="mock-pill-row"><div class="mock-pill"></div><div class="mock-pill active"></div><div class="mock-pill"></div></div>
+        <div class="mock-pill-row"><div class="mock-pill"></div><div class="mock-pill"></div><div class="mock-pill"></div><div class="mock-pill active"></div><div class="mock-pill"></div></div>
+        <div class="mock-row"><div class="mock-input"></div><div class="mock-input"></div></div>
+        <div class="mock-footer"><div class="mock-btn">Cancel</div><div class="mock-btn primary">Create</div></div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <!-- ========================== FLOATING WIDGET ========================== -->
+  <div class="tab-section">
+    <span class="tab-icon">⏱</span>
+    <span class="tab-name">Floating widget (cross-tab)</span>
+    <span class="tab-count">3 surfaces</span>
+    <span class="tab-hint">pomodoro widget appears on every tab; auto-triggered overlays are tied to it</span>
+  </div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">PomodoroSettingsModal</div>
+          <div class="card-trigger">trigger: ⚙ on pomodoro widget</div>
+        </div>
+      </div>
+      <div class="card-purpose">Preset durations · custom duration · stats · reset. Embeds ConfirmModal for reset. Uses shared Modal.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.52</strong></span>
+        <span class="metric">items <strong>4</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge kind">settings</span><span class="badge deviate">embeds Confirm</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Pomodoro Settings</div>
+        <div class="mock-section">
+          <div class="mock-label">Preset duration</div>
+          <div class="mock-pill-row"><div class="mock-pill"></div><div class="mock-pill active"></div><div class="mock-pill"></div><div class="mock-pill"></div></div>
+          <div class="mock-input"></div>
+        </div>
+        <div class="mock-footer">
+          <div class="mock-btn">Reset</div>
+          <div class="mock-btn">Cancel</div>
+          <div class="mock-btn primary">Save</div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">PomodoroCompletionOverlay</div>
+          <div class="card-trigger">trigger: pomodoro session ends</div>
+        </div>
+      </div>
+      <div class="card-purpose">Intentional custom <code>styled.div</code> overlay attached to the widget. "Great job!" image + 3-action choice (Continue / Break / Done).</div>
+      <div class="metrics">
+        <span class="metric">custom Overlay</span>
+        <span class="metric">items <strong>3 btns</strong></span>
+      </div>
+      <div class="badges"><span class="badge kind">widget overlay</span><span class="badge deviate">auto-trigger</span></div>
+      <div class="mock-wrap"><div class="mock" style="width:240px;text-align:center;padding:14px;">
+        <div style="font-size:1.4rem;margin-bottom:4px;">🌟</div>
+        <div style="font-size:0.75rem;font-weight:700;color:var(--accent-purple);margin-bottom:4px;">Session complete!</div>
+        <div class="mock-text" style="width:80%;margin: 0 auto 8px;"></div>
+        <div class="mock-footer" style="border-top:none;padding-top:0;">
+          <div class="mock-btn primary">Continue</div>
+          <div class="mock-btn">Break</div>
+          <div class="mock-btn">Done</div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">PomodoroBreakEndOverlay</div>
+          <div class="card-trigger">trigger: break timer ends</div>
+        </div>
+      </div>
+      <div class="card-purpose">Same custom Overlay surface as completion. Task picker so the next session can start on a chosen task.</div>
+      <div class="metrics">
+        <span class="metric">custom Overlay</span>
+        <span class="metric">items <strong>N tasks</strong></span>
+      </div>
+      <div class="badges"><span class="badge kind">widget overlay</span><span class="badge deviate">auto-trigger</span></div>
+      <div class="mock-wrap"><div class="mock" style="width:240px;text-align:center;padding:14px;">
+        <div style="font-size:0.75rem;font-weight:700;color:var(--accent-purple);margin-bottom:4px;">Break's over — pick a task</div>
+        <div class="mock-input" style="margin: 2px 0;"></div>
+        <div class="mock-input" style="margin: 2px 0;"></div>
+        <div class="mock-input" style="margin: 2px 0;"></div>
+        <div class="mock-footer" style="border-top:none;padding-top:4px;">
+          <div class="mock-btn">Skip</div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <!-- ========================== REFLECTION TAB ========================== -->
+  <div class="tab-section">
+    <span class="tab-icon">🔭</span>
+    <span class="tab-name">Reflection tab</span>
+    <span class="tab-count">2 modals</span>
+    <span class="tab-hint">weekly/monthly/quarter/year review · success journal</span>
+  </div>
+  <div class="grid">
+
+    <div class="card outlier">
+      <div class="card-head">
+        <div>
+          <div class="card-name">ReviewModal — period review</div>
+          <div class="card-trigger">trigger: Write Review btn (per period switcher)</div>
+        </div>
+      </div>
+      <div class="card-purpose"><strong>Outlier.</strong> Single component handles all 4 periods (week / month / quarter / year). Uses its own <code>styled.div</code> Scrim + Modal at 720px — bypasses shared Modal (no portal, focus-trap, font-tokens). Top priority to migrate.</div>
+      <div class="metrics">
+        <span class="metric ratio-out">custom 720px</span>
+        <span class="metric">fields <strong>5</strong></span>
+        <span class="metric">periods <strong>4</strong></span>
+      </div>
+      <div class="badges"><span class="badge outlier">custom Modal</span><span class="badge deviate">multi-period</span></div>
+      <div class="mock-wrap"><div class="mock size-w720">
+        <div class="mock-close">×</div>
+        <div class="mock-title" style="text-align:left;-webkit-text-fill-color:initial;color:var(--text);background:none;display:flex;justify-content:space-between;">
+          <span>Week Review</span>
+          <span style="font-size:0.55rem;color:var(--text-faint);font-weight:400;">2026-W19</span>
+        </div>
+        <div class="mock-section"><div class="mock-label">AI report</div><div class="mock-text"></div><div class="mock-text medium"></div></div>
+        <div class="mock-label">Successes</div><div class="mock-input tall"></div>
+        <div class="mock-label">Gratitude</div><div class="mock-input tall"></div>
+        <div class="mock-label">Adventures</div><div class="mock-input tall"></div>
+        <div class="mock-footer"><div class="mock-btn">Cancel</div><div class="mock-btn primary">Save</div></div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">DailySuccessModal — success journal</div>
+          <div class="card-trigger">trigger: click a day in Weekly pane</div>
+        </div>
+      </div>
+      <div class="card-purpose"><strong>Same component</strong> as Daily "Today Success". Opens with the clicked day's date instead of today.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>md</strong></span>
+        <span class="metric ratio-good">ratio <strong>1.39</strong></span>
+        <span class="metric">items <strong>11</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-md">md</span><span class="badge kind">journal</span><span class="badge merge">shared w/ Daily</span></div>
+      <div class="mock-wrap"><div class="mock size-md">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Tue, May 12 — Journal</div>
+        <div class="mock-row" style="gap: 6px;">
+          <div style="flex:1;"><div class="mock-label">🌟 Successes</div><div class="mock-input short"></div><div class="mock-input short"></div></div>
+          <div style="flex:1;"><div class="mock-label">🙏 Gratitude</div><div class="mock-input short"></div></div>
+          <div style="flex:1;"><div class="mock-label">🧭 Adventures</div><div class="mock-input short"></div></div>
+        </div>
+        <div class="mock-footer"><div class="mock-btn">Close</div><div class="mock-btn primary">Save</div></div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <!-- ========================== REWARD TAB ========================== -->
+  <div class="tab-section">
+    <span class="tab-icon">🎁</span>
+    <span class="tab-name">Reward tab</span>
+    <span class="tab-count">1 modal</span>
+    <span class="tab-hint">edit sticker — no Create or Delete modal</span>
+  </div>
+  <div class="grid">
+
+    <div class="card has-issue">
+      <div class="card-head">
+        <div>
+          <div class="card-name">RewardEditModal</div>
+          <div class="card-trigger">trigger: click reward sticker</div>
+        </div>
+      </div>
+      <div class="card-purpose">Edit a reward sticker (raw text → parsed verb / quantity / unit / emoji).</div>
+      <div class="card-issue"><strong>Issue:</strong> No "deleted history" view. Accidental sticker delete is unrecoverable — only <code>RedeemedHistory.tsx</code> exists. Add a soft-delete trash bin + restore action, or undo toast.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.56</strong></span>
+        <span class="metric">items <strong>5</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge action">edit</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Edit Reward</div>
+        <div class="mock-row">
+          <div style="width:36px;height:36px;background:rgba(244,114,182,0.2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1rem;">🍰</div>
+          <div class="mock-input" style="flex:1;height:36px;"></div>
+        </div>
+        <div class="mock-row"><div class="mock-input"></div><div class="mock-input"></div><div class="mock-input"></div></div>
+        <div class="mock-footer"><div class="mock-btn">Cancel</div><div class="mock-btn primary">Save</div></div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <!-- ========================== FORECAST TAB ========================== -->
+  <div class="tab-section">
+    <span class="tab-icon">🔮</span>
+    <span class="tab-name">Forecast tab</span>
+    <span class="tab-count">1 modal</span>
+    <span class="tab-hint">forecast question detail (read-only)</span>
+  </div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">ForecastDetailModal</div>
+          <div class="card-trigger">trigger: click open forecast question</div>
+        </div>
+      </div>
+      <div class="card-purpose">Read-only detail view. Short title "Forecast detail"; full question rendered as a prominent body section, followed by 4 stats grid · rationale · evidence · linked entities · key swing.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.02</strong></span>
+        <span class="metric">items <strong>7</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge kind">read-only</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Forecast detail</div>
+        <div class="mock-section" style="padding:8px 10px;">
+          <div class="mock-label">Question</div>
+          <div style="font-size:0.62rem;line-height:1.25;color:var(--text);font-weight:600;">Will I ship the modal refactor by Friday?</div>
+        </div>
+        <div class="mock-stats">
+          <div class="mock-stat"><div class="mock-stat-num">62%</div><div class="mock-stat-label">probability</div></div>
+          <div class="mock-stat"><div class="mock-stat-num">+8</div><div class="mock-stat-label">delta</div></div>
+          <div class="mock-stat"><div class="mock-stat-num">3</div><div class="mock-stat-label">evidence</div></div>
+          <div class="mock-stat"><div class="mock-stat-num">5d</div><div class="mock-stat-label">horizon</div></div>
+        </div>
+        <div class="mock-section">
+          <div class="mock-label">Rationale</div>
+          <div class="mock-text"></div><div class="mock-text medium"></div><div class="mock-text short"></div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <!-- ========================== TOP BAR ========================== -->
+  <div class="tab-section">
+    <span class="tab-icon">⚙</span>
+    <span class="tab-name">Top bar (app shell)</span>
+    <span class="tab-count">2 modals</span>
+    <span class="tab-hint">settings · data management</span>
+  </div>
+  <div class="grid">
+
+    <div class="card deviation">
+      <div class="card-head">
+        <div>
+          <div class="card-name">SettingsModal</div>
+          <div class="card-trigger">trigger: ⚙ icon top-right</div>
+        </div>
+      </div>
+      <div class="card-purpose">Theme · language · font size · daily reward · Obsidian sync buttons. No form footer (each setting saves immediately).</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.19</strong></span>
+        <span class="metric">items <strong>5</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge kind">settings</span><span class="badge deviate">no footer</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Settings</div>
+        <div class="mock-section">
+          <div class="mock-label">Theme</div>
+          <div class="mock-pill-row"><div class="mock-pill active"></div><div class="mock-pill"></div></div>
+          <div class="mock-label">Language</div>
+          <div class="mock-pill-row"><div class="mock-pill active"></div><div class="mock-pill"></div></div>
+        </div>
+        <div class="mock-section">
+          <div class="mock-label">Obsidian sync</div>
+          <div class="mock-row"><div class="mock-btn"></div><div class="mock-btn"></div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card deviation">
+      <div class="card-head">
+        <div>
+          <div class="card-name">DataManagementModal</div>
+          <div class="card-trigger">trigger: Data icon top-right</div>
+        </div>
+      </div>
+      <div class="card-purpose">Stats grid + export · import · backup · reset action buttons. Embeds ConfirmModal for destructive ops.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>1.19</strong></span>
+        <span class="metric">items <strong>4 + stats</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge kind">settings</span><span class="badge deviate">embeds Confirm</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Data</div>
+        <div class="mock-stats">
+          <div class="mock-stat"><div class="mock-stat-num">142</div><div class="mock-stat-label">tasks</div></div>
+          <div class="mock-stat"><div class="mock-stat-num">23</div><div class="mock-stat-label">quests</div></div>
+          <div class="mock-stat"><div class="mock-stat-num">5</div><div class="mock-stat-label">seasons</div></div>
+          <div class="mock-stat"><div class="mock-stat-num">8</div><div class="mock-stat-label">habits</div></div>
+        </div>
+        <div class="mock-section">
+          <div class="mock-btn primary wide" style="height:18px;margin-bottom:4px;">Export</div>
+          <div class="mock-btn wide" style="height:18px;margin-bottom:4px;">Import</div>
+          <div class="mock-btn danger wide" style="height:18px;">Reset</div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <!-- ========================== HELPERS ========================== -->
+  <div class="tab-section">
+    <span class="tab-icon">🧰</span>
+    <span class="tab-name">Helpers</span>
+    <span class="tab-count">2 — called from many places</span>
+    <span class="tab-hint">shown with real usage variants</span>
+  </div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">ConfirmModal — delete</div>
+          <div class="card-trigger">callers: Quest delete · Season delete · Category delete · Reward delete</div>
+        </div>
+      </div>
+      <div class="card-purpose">Two-button confirm. <code>variant="danger"</code> turns the primary button red.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>2.78</strong></span>
+        <span class="metric">items <strong>1</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge kind">helper</span><span class="badge action">delete</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Delete this season?</div>
+        <div class="mock-text medium" style="margin: 4px auto;"></div>
+        <div class="mock-text short" style="margin: 0 auto;"></div>
+        <div class="mock-footer">
+          <div class="mock-btn">Cancel</div>
+          <div class="mock-btn danger">Delete</div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">ConfirmModal — leave editing</div>
+          <div class="card-trigger">callers: Task / Quest form (dirty close)</div>
+        </div>
+      </div>
+      <div class="card-purpose">Same component, default variant. <em>Note:</em> SeasonWizard uses its own 3-action variant (Continue / Discard / Save Draft).</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric">via <strong>useFormModalLifecycle</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge kind">helper</span><span class="badge action">dirty-close</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Leave editing?</div>
+        <div class="mock-text medium" style="margin: 4px auto;"></div>
+        <div class="mock-text short" style="margin: 0 auto;"></div>
+        <div class="mock-footer">
+          <div class="mock-btn">Keep editing</div>
+          <div class="mock-btn primary">Discard</div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-name">AlertModal</div>
+          <div class="card-trigger">callers: rare — success / error notifications</div>
+        </div>
+      </div>
+      <div class="card-purpose">Single-action info / success / warning / error notice with an icon.</div>
+      <div class="metrics">
+        <span class="metric">size <strong>sm</strong></span>
+        <span class="metric ratio-square">ratio <strong>2.27</strong></span>
+        <span class="metric">items <strong>1</strong></span>
+      </div>
+      <div class="badges"><span class="badge size-sm">sm</span><span class="badge kind">helper</span></div>
+      <div class="mock-wrap"><div class="mock size-sm">
+        <div class="mock-close">×</div>
+        <div class="mock-title">Notice</div>
+        <div style="text-align:center; font-size:1.5rem; color:var(--accent-green); margin: 4px 0;">✓</div>
+        <div class="mock-text medium" style="margin: 0 auto; width: 70%;"></div>
+        <div class="mock-footer"><div class="mock-btn primary">OK</div></div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <!-- ========================== PATTERNS / NEXT STEPS ========================== -->
+  <div class="patterns">
+    <h3>Standardization progress + next steps</h3>
+
+    <h4 style="margin-top:0;">Done</h4>
+    <ul>
+      <li class="done">17 of 18 user-facing modals use the shared <code>Modal</code> component.</li>
+      <li class="done">5 md modals share 1.39 aspect ratio (DailySuccess + SeasonWizard + QuestForm + QuestReview + CategoryManager).</li>
+      <li class="done">Font + spacing tokens unified across every shared-Modal call site (<code>MODAL_DESIGN_TOKENS</code>).</li>
+      <li class="done"><code>useFormModalLifecycle</code> composes <code>useDraftPersist</code> + <code>useDirtyClose</code>. Task / Quest / Season form modals all use it.</li>
+      <li class="done"><code>useReviewPhases&lt;TResult&gt;</code> owns the form → analyzing → result state machine. TaskReview · SeasonReview · QuestReview all consume it.</li>
+      <li class="done"><code>DailyReviewDraftModal</code> merged into <code>DailySuccessModal</code> as an optional <code>draftId</code> prop.</li>
+      <li class="done"><code>DoDCompletionModal</code> migrated to shared <code>Modal size="sm"</code>.</li>
+      <li class="done"><strong>This pass:</strong> doc reorganized by tab, mocks use real titles, missing pomodoro overlays surfaced.</li>
+    </ul>
+
+    <h4>Next (in priority order)</h4>
+    <ol>
+      <li class="done"><strong>Fixed: 2 "Create Season" entries.</strong> Removed the SeasonToolbar CTA; the header <code>➕ Create</code> is the single entry point.</li>
+      <li class="done"><strong>Fixed: TaskFormModal preselect-baseline issue.</strong> Inherited <code>important</code> is now baked into the reset payload before baseline capture.</li>
+      <li class="done"><strong>Fixed: ForecastDetailModal title overflow.</strong> Short i18n title; question moved into body.</li>
+      <li><strong>Migrate reflection <code>ReviewModal</code> to shared <code>Modal size="md"</code>.</strong> Drop the custom Scrim/styled.div Modal; pick up portal/focus-trap/font-tokens. Aim for 1.39 ratio. <em>Deferred — out of the current Phase 0/1 scope.</em></li>
+      <li><strong>Add deleted-history (trash bin)</strong> to the Reward tab so accidental sticker deletion is recoverable. <em>Deferred.</em></li>
+      <li><strong>Extract <code>&lt;ListInput&gt;</code> component.</strong> QuestReview repeats inline 3×, SeasonReview has its own copy. <em>Deferred.</em></li>
+      <li><strong>Standardize i18n title keys</strong> on <code>{entity}.modal.{action}_title</code> and migrate. <em>Deferred.</em></li>
+    </ol>
+    <p style="color:var(--text-faint);font-size:0.78rem;margin-top:6px;"><em>Note: pomodoro overlays are intentional custom surfaces tied to the floating widget — not slated for migration to the shared Modal.</em></p>
+
+    <h4>Cross-tab conventions</h4>
+    <ul>
+      <li><strong>Create vs Edit:</strong> same FormModal branches on whether an entity prop is passed; title swaps via <code>t('…modal_edit_title')</code> vs <code>t('…modal_create_title')</code>. Season · Quest · Habit · RecurringTask · Reward all follow this.</li>
+      <li><strong>Delete:</strong> inline <code>ConfirmModal</code> triggered from the parent list/card. There is no dedicated DeleteModal. The reward tab is missing both an undo and a trash-bin recovery path.</li>
+      <li><strong>Leave editing:</strong> <code>useFormModalLifecycle</code> + shared <code>ConfirmModal</code> for Task/Quest. SeasonWizard uses its own 3-action variant because it offers Save Draft as a third option.</li>
+      <li><strong>Review:</strong> 3-phase <code>useReviewPhases</code> for Task / Quest / Season. Reflection period reviews use a different pattern (no analyze phase — direct save).</li>
+      <li><strong><code>position="right"</code> drawer</strong> exists in the Modal API but has zero callers. Either delete or use it for Settings / Data where a right-side drawer would feel native.</li>
+    </ul>
+  </div>
+
+</div>
+</body>
+</html>

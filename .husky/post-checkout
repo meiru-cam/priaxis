@@ -1,0 +1,3 @@
+# args: prev_head new_head branch_flag (1=branch switch, 0=file checkout)
+[ "$3" = "1" ] || exit 0
+./scripts/bridge/reload-pm2-if-needed.sh "$1" "$2"

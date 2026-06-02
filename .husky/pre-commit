@@ -1,0 +1,6 @@
+npx lint-staged
+# Commit gate: fast, deterministic, no-network projects (unit + features +
+# scripts). The `api` project is live-bridge integration — it needs the bridge
+# running and contends for CPU with it (+ always-on Ollama), causing flaky
+# render-test timeouts. Run those via `npm run test:api` / CI, not on commit.
+npm run test:pre-commit

@@ -1,0 +1,1 @@
+./scripts/bridge/reload-pm2-if-needed.sh HEAD@{1} HEAD

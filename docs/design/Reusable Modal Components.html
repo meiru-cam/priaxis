@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Reusable Modal Components — Priaxis</title>
+<style>
+  :root {
+    --bg:        #0f1217;
+    --bg-1:      #161a21;
+    --bg-2:      #1c2129;
+    --bg-3:      #232936;
+    --bg-overlay:#0a0c11;
+    --line:      #2a313d;
+    --line-soft: #1f2530;
+    --text:      #e8eaed;
+    --text-dim:  #aab2bd;
+    --text-dimmer:#7a8290;
+    --accent:    #8b5cf6;
+    --accent-2:  #3b82f6;
+    --teal:      #2aa198;
+    --teal-2:    #268bd2;
+    --good:      #6ec07a;
+    --warn:      #f0a85a;
+    --bad:       #e07b6b;
+    --code:      #f9b859;
+    --kw:        #c4b3f5;
+    --str:       #93c585;
+    --tag:       #6ec0d9;
+
+    /* === modal tokens (compact) === */
+    --m-radius:   12px;
+    --m-pad-x:    18px;
+    --m-pad-y:    14px;
+    --m-header-mb: 10px;
+    --m-section-gap: 12px;
+    --m-row-gap: 8px;
+    --m-field-gap: 4px;
+    --m-footer-mt: 12px;
+    --m-footer-pt: 10px;
+    --m-footer-gap: 6px;
+    --m-title:    1.25rem;
+    --m-subtitle: 0.875rem;
+    --m-section-title: 0.875rem;
+    --m-label:    0.75rem;
+    --m-body:     0.875rem;
+    --m-control-h: 32px;
+    --m-control-h-sm: 26px;
+    --m-control-r: 6px;
+    --m-control-fs: 0.875rem;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ page ============ */
+  .page { max-width: 1280px; margin: 0 auto; padding: 56px 40px 120px; }
+  .page-hdr { margin-bottom: 40px; }
+  .eyebrow {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    margin: 0 0 14px;
+  }
+  h1 { font-size: 38px; line-height: 1.1; font-weight: 700; margin: 0 0 14px; letter-spacing: -0.01em; }
+  .lede { font-size: 16px; color: var(--text-dim); max-width: 760px; margin: 0; }
+
+  section { margin-top: 56px; }
+  .sec-hdr {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .sec-num {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px; color: var(--text-dimmer); letter-spacing: 0.1em;
+  }
+  .sec-title { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -0.005em; }
+  .sec-sub { color: var(--text-dim); font-size: 14px; margin-left: auto; }
+  .note { color: var(--text-dim); max-width: 760px; margin: -12px 0 22px; }
+
+  /* ============ component cards ============ */
+  .comp {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 22px;
+    overflow: hidden;
+  }
+  .comp-hdr {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 18px 24px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .comp-name {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .comp-name .tag { color: var(--tag); }
+  .comp-blurb { color: var(--text-dim); font-size: 13.5px; margin-left: 6px; }
+  .badge {
+    margin-left: auto;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .badge.new { background: rgba(240,168,90,.14); color: var(--warn); }
+  .badge.exists { background: rgba(110,192,122,.12); color: var(--good); }
+  .badge.refactor { background: rgba(139,92,246,.14); color: var(--kw); }
+
+  .comp-body {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 0;
+  }
+  .comp-preview {
+    padding: 24px;
+    background:
+      repeating-linear-gradient(45deg, #0d1015 0 2px, transparent 2px 14px),
+      var(--bg-overlay);
+    border-right: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+  }
+  .comp-code {
+    padding: 22px 24px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-x: auto;
+    background: var(--bg-1);
+  }
+  .comp-code .kw { color: var(--kw); }
+  .comp-code .str { color: var(--str); }
+  .comp-code .tag { color: var(--tag); }
+  .comp-code .comment { color: var(--text-dimmer); font-style: italic; }
+  .comp-code .prop { color: var(--code); }
+  .comp-code .punc { color: var(--text-dim); }
+
+  /* ============ modal primitives (real, used in mockups) ============ */
+  .modal {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--m-radius);
+    padding: var(--m-pad-y) var(--m-pad-x);
+    box-shadow: 0 20px 50px -12px rgba(0,0,0,.6);
+    position: relative;
+    color: var(--text);
+    width: 100%;
+  }
+  .modal.sm { max-width: 480px; }
+  .modal.md { max-width: 640px; }
+  .modal.lg { max-width: 880px; }
+
+  .modal-close {
+    position: absolute; top: 10px; right: 10px;
+    width: 24px; height: 24px; border-radius: 5px;
+    background: transparent; border: 1px solid transparent;
+    color: var(--text-dimmer); font-size: 22px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all .15s ease;
+  }
+  .modal-close:hover { color: var(--text); background: rgba(255,255,255,.06); border-color: var(--line); }
+
+  .modal-hdr { margin: 0 0 var(--m-header-mb); padding-right: 40px; }
+  .modal-title { font-size: var(--m-title); font-weight: 700; margin: 0 0 4px; letter-spacing: -0.005em; }
+  .modal-subtitle { font-size: var(--m-subtitle); color: var(--text-dim); margin: 0; }
+
+  .modal-body { display: flex; flex-direction: column; gap: var(--m-section-gap); }
+  .modal-section { display: flex; flex-direction: column; gap: var(--m-row-gap); }
+  .modal-section-title {
+    font-size: var(--m-section-title); font-weight: 600;
+    margin: 0; padding-bottom: 8px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .field { display: flex; flex-direction: column; gap: var(--m-field-gap); }
+  .field-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  label.lbl { font-size: var(--m-label); color: var(--text-dim); font-weight: 500; }
+  .hint { font-size: 0.78rem; color: var(--text-dimmer); margin: 0; }
+
+  .input, .select, .textarea {
+    height: var(--m-control-h);
+    padding: 0 12px;
+    border-radius: var(--m-control-r);
+    border: 1px solid var(--line);
+    background: var(--bg-1);
+    color: var(--text);
+    font-size: var(--m-control-fs);
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s ease;
+    width: 100%;
+  }
+  .textarea {
+    height: auto; min-height: 80px;
+    padding: 10px 12px; line-height: 1.5; resize: vertical;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+  .input::placeholder, .textarea::placeholder { color: var(--text-dimmer); }
+  .select {
+    appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
+      linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
+    background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 28px;
+  }
+
+  .modal-actions {
+    display: flex; gap: var(--m-footer-gap); justify-content: flex-end;
+    margin-top: var(--m-footer-mt); padding-top: var(--m-footer-pt);
+    border-top: 1px solid var(--line-soft);
+  }
+
+  /* ============ buttons ============ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; height: var(--m-control-h); padding: 0 14px;
+    border-radius: var(--m-control-r); font-size: var(--m-control-fs);
+    font-weight: 500; font-family: inherit; border: 1px solid transparent;
+    cursor: pointer; transition: all .15s ease; white-space: nowrap;
+  }
+  .btn.sm { height: 26px; padding: 0 10px; font-size: 0.75rem; gap: 5px; }
+  .btn.lg { height: 38px; padding: 0 18px; font-size: 0.875rem; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary { background: rgba(255,255,255,.06); border-color: var(--line); color: var(--text); }
+  .btn-secondary:hover { background: rgba(255,255,255,.1); }
+  .btn-ghost { background: transparent; color: var(--text-dim); }
+  .btn-ghost:hover { color: var(--text); background: rgba(255,255,255,.05); }
+
+  /* ============ Review-specific stuff ============ */
+  .period-tabs {
+    display: inline-flex;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .period-tab {
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .period-tab:hover { color: var(--text); }
+  .period-tab.active { background: rgba(139,92,246,.18); color: #fff; }
+
+  .review-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px;
+    color: var(--text-dimmer);
+  }
+  .review-meta .pill {
+    background: rgba(255,255,255,.05);
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: var(--text-dim);
+  }
+
+  .report-card {
+    background: rgba(42, 161, 152, 0.08);
+    border: 1px solid rgba(42, 161, 152, 0.25);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .report-head {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .report-icon {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal-2), var(--teal));
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #fff;
+  }
+  .report-title {
+    font-size: 0.85rem; font-weight: 600; color: var(--text); margin: 0;
+  }
+  .report-regenerate {
+    margin-left: auto;
+    font-size: 0.78rem;
+    color: var(--teal);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .report-regenerate:hover { text-decoration: underline; }
+  .report-body {
+    color: var(--text-dim);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+  .report-body p { margin: 0 0 8px; }
+  .report-body p:last-child { margin: 0; }
+
+  .review-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .review-grid .field.full { grid-column: 1 / -1; }
+  .review-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0 0 4px;
+  }
+
+  /* ============ ex stage ============ */
+  .ex-stage {
+    background:
+      repeating-linear-gradient(45deg, #0d1015 0 2px, transparent 2px 14px),
+      var(--bg-overlay);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 40px 32px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .ex-label {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    margin-bottom: 12px;
+  }
+  .ex-label b { color: var(--text-dim); }
+
+  /* ============ tabs for switching the live review demo ============ */
+  .demo-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 14px;
+    padding: 4px;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    width: max-content;
+  }
+  .demo-tab {
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .15s ease;
+    font-family: inherit;
+  }
+  .demo-tab.active {
+    background: var(--bg-3);
+    color: var(--text);
+  }
+  .demo-tab:hover:not(.active) { color: var(--text); }
+
+  .demo-pane { display: none; }
+  .demo-pane.active { display: block; }
+
+  /* callout */
+  .callout {
+    background: rgba(139,92,246,.08);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    color: var(--text-dim);
+    margin-top: 18px;
+  }
+  .callout b { color: var(--text); }
+  .callout code {
+    font-family: ui-monospace, Menlo, monospace;
+    background: rgba(255,255,255,.06);
+    padding: 1px 6px; border-radius: 4px;
+    font-size: 12.5px; color: var(--code);
+  }
+
+  /* before/after */
+  .ba {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .ba-col h4 {
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    margin: 0 0 12px; color: var(--text-dimmer); font-weight: 600;
+  }
+  .ba-col h4.bad { color: var(--bad); }
+  .ba-col h4.good { color: var(--good); }
+  .ba-stage {
+    background:
+      repeating-linear-gradient(45deg, #0d1015 0 2px, transparent 2px 14px),
+      var(--bg-overlay);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 28px 20px;
+    display: flex; justify-content: center;
+  }
+  .ba ul {
+    margin: 14px 0 0; padding-left: 18px;
+    color: var(--text-dim); font-size: 13px; line-height: 1.7;
+  }
+  .ba code {
+    font-family: ui-monospace, Menlo, monospace;
+    background: rgba(255,255,255,.06); padding: 1px 6px;
+    border-radius: 4px; font-size: 12px; color: var(--code);
+  }
+
+  /* old modal proxy (to mimic current ReviewModal look) */
+  .old-modal {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(7, 54, 66, .3);
+    padding: 20px 22px;
+    width: 100%;
+    max-width: 460px;
+    position: relative;
+  }
+  .old-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 12px; margin-bottom: 16px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .old-header h2 { margin: 0; font-size: 20px; font-weight: 700; }
+  .old-meta { font-size: 12px; color: var(--text-dimmer); }
+  .old-label {
+    font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin: 0 0 6px;
+  }
+  .old-textarea {
+    width: 100%; min-height: 60px;
+    padding: 8px 10px;
+    background: var(--bg-1); border: 1px solid var(--line);
+    border-radius: 8px; color: var(--text);
+    font: 400 13px/1.5 inherit;
+    resize: vertical; box-sizing: border-box; margin-bottom: 12px;
+  }
+  .old-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .old-btn {
+    padding: 8px 14px; border-radius: 8px;
+    font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit;
+  }
+  .old-btn.s { background: transparent; border: 1px solid var(--line); color: var(--text-dim); }
+  .old-btn.p { background: linear-gradient(135deg, #268bd2, #2aa198); border: none; color: #fff; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-hdr">
+    <p class="eyebrow">Priaxis · Modal System · Components</p>
+    <h1>Reusable Modal Components</h1>
+    <p class="lede">
+      Six primitives every modal in Earth Online composes from. Replace bespoke styled-components
+      (<code style="font-family:ui-monospace,Menlo,monospace;color:var(--code);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:13px">Field</code>,
+      <code style="font-family:ui-monospace,Menlo,monospace;color:var(--code);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:13px">Btn</code>,
+      <code style="font-family:ui-monospace,Menlo,monospace;color:var(--code);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:13px">SyncButton</code>,
+      one-off <code style="font-family:ui-monospace,Menlo,monospace;color:var(--code);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:13px">Scrim</code>+<code style="font-family:ui-monospace,Menlo,monospace;color:var(--code);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:13px">Modal</code> pairs)
+      with these. Then the Review modal shell at the bottom shows it all wired up.
+    </p>
+  </header>
+
+  <!-- =============================================================
+       SECTION 01 — PRIMITIVES
+       ============================================================= -->
+  <section>
+    <div class="sec-hdr">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">Primitives</h2>
+      <span class="sec-sub">Drop-in styled components for every modal</span>
+    </div>
+
+    <p class="note">
+      File: <code style="font-family:ui-monospace,Menlo,monospace;color:var(--code);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:12.5px">src/components/ui/Modal.tsx</code> (extend) and <code style="font-family:ui-monospace,Menlo,monospace;color:var(--code);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:12.5px">src/components/ui/ModalFormSection.tsx</code> (replace).
+      All read from <code style="font-family:ui-monospace,Menlo,monospace;color:var(--code);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:12.5px">MODAL_DESIGN_TOKENS</code> so a single token edit propagates everywhere.
+    </p>
+
+    <!-- ───── Modal ───── -->
+    <div class="comp">
+      <div class="comp-hdr">
+        <span class="comp-name">&lt;<span class="tag">Modal</span>&gt;</span>
+        <span class="comp-blurb">Boundary, header, body, footer + portal/scroll-lock/focus.</span>
+        <span class="badge exists">EXISTS · clean up</span>
+      </div>
+      <div class="comp-body">
+        <div class="comp-preview">
+          <div class="modal sm">
+            <button class="modal-close">×</button>
+            <div class="modal-hdr">
+              <h2 class="modal-title">Delete sticker?</h2>
+              <p class="modal-subtitle">This can be restored from Deleted history.</p>
+            </div>
+            <div class="modal-body">
+              <p style="margin:0;color:var(--text-dim);font-size:0.9rem">
+                “Coffee Friday” will be removed from your active rewards.
+              </p>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-secondary">Cancel</button>
+              <button class="btn btn-primary">Delete</button>
+            </div>
+          </div>
+        </div>
+        <div class="comp-code">
+<span class="comment">// existing — just consume cleaned tokens + new defaults</span>
+<span class="kw">&lt;</span><span class="tag">Modal</span>
+  <span class="prop">isOpen</span>={open}
+  <span class="prop">onClose</span>={close}
+  <span class="prop">size</span>=<span class="str">"sm"</span>           <span class="comment">// 'sm' | 'md' | 'lg'</span>
+  <span class="prop">title</span>=<span class="str">"Delete sticker?"</span>
+  <span class="prop">subtitle</span>=<span class="str">"This can be restored…"</span>
+  <span class="prop">footer</span>={
+    <span class="kw">&lt;</span><span class="tag">ModalActions</span><span class="kw">&gt;</span>
+      <span class="kw">&lt;</span><span class="tag">Button</span> <span class="prop">variant</span>=<span class="str">"secondary"</span> <span class="prop">onClick</span>={close}<span class="kw">&gt;</span>Cancel<span class="kw">&lt;/</span><span class="tag">Button</span><span class="kw">&gt;</span>
+      <span class="kw">&lt;</span><span class="tag">Button</span> <span class="prop">variant</span>=<span class="str">"danger"</span> <span class="prop">onClick</span>={onDelete}<span class="kw">&gt;</span>Delete<span class="kw">&lt;/</span><span class="tag">Button</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;/</span><span class="tag">ModalActions</span><span class="kw">&gt;</span>
+  }
+<span class="kw">&gt;</span>
+  &lt;<span class="tag">p</span>&gt;“Coffee Friday” will be removed…&lt;/<span class="tag">p</span>&gt;
+<span class="kw">&lt;/</span><span class="tag">Modal</span><span class="kw">&gt;</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───── ModalSection ───── -->
+    <div class="comp">
+      <div class="comp-hdr">
+        <span class="comp-name">&lt;<span class="tag">ModalSection</span>&gt;</span>
+        <span class="comp-blurb">Titled group of fields. Use 1–4 per modal.</span>
+        <span class="badge refactor">REPLACES · ModalFormSection</span>
+      </div>
+      <div class="comp-body">
+        <div class="comp-preview">
+          <div class="modal md" style="max-width:420px">
+            <div class="modal-body">
+              <div class="modal-section">
+                <h3 class="modal-section-title">Appearance</h3>
+                <div class="field-row"><label class="lbl">Theme</label><select class="select" style="width:180px"><option>Solarized Dark</option></select></div>
+                <div class="field-row"><label class="lbl">Font size</label><select class="select" style="width:180px"><option>Normal</option></select></div>
+              </div>
+              <div class="modal-section">
+                <h3 class="modal-section-title">Sync</h3>
+                <div class="field-row"><label class="lbl">Vault</label><button class="btn sm btn-secondary">Import</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="comp-code">
+<span class="kw">&lt;</span><span class="tag">ModalSection</span> <span class="prop">title</span>=<span class="str">"Appearance"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;</span><span class="tag">ModalFieldRow</span> <span class="prop">label</span>=<span class="str">"Theme"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;</span><span class="tag">Select</span> .../<span class="kw">&gt;</span>
+  <span class="kw">&lt;/</span><span class="tag">ModalFieldRow</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;</span><span class="tag">ModalFieldRow</span> <span class="prop">label</span>=<span class="str">"Font size"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;</span><span class="tag">Select</span> .../<span class="kw">&gt;</span>
+  <span class="kw">&lt;/</span><span class="tag">ModalFieldRow</span><span class="kw">&gt;</span>
+<span class="kw">&lt;/</span><span class="tag">ModalSection</span><span class="kw">&gt;</span>
+
+<span class="kw">&lt;</span><span class="tag">ModalSection</span> <span class="prop">title</span>=<span class="str">"Sync"</span><span class="kw">&gt;</span> ... <span class="kw">&lt;/</span><span class="tag">ModalSection</span><span class="kw">&gt;</span>
+
+<span class="comment">// API
+// title:      string
+// children:   ReactNode
+// dense?:     boolean      // tighter row-gap
+// borderless?: boolean     // drop the underline (used in Reviews)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───── ModalField ───── -->
+    <div class="comp">
+      <div class="comp-hdr">
+        <span class="comp-name">&lt;<span class="tag">ModalField</span>&gt;</span>
+        <span class="comp-blurb">Stacked: label → control → optional hint. For wide controls.</span>
+        <span class="badge new">NEW</span>
+      </div>
+      <div class="comp-body">
+        <div class="comp-preview">
+          <div class="modal sm" style="max-width:380px">
+            <div class="modal-body">
+              <div class="modal-section">
+                <div class="field">
+                  <label class="lbl">Goal</label>
+                  <input class="input" value="Ship modal system" />
+                  <p class="hint">Use Cmd+Enter to save quickly.</p>
+                </div>
+                <div class="field">
+                  <label class="lbl">Notes</label>
+                  <textarea class="textarea" placeholder="Optional context"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="comp-code">
+<span class="kw">&lt;</span><span class="tag">ModalField</span> <span class="prop">label</span>=<span class="str">"Goal"</span> <span class="prop">hint</span>=<span class="str">"Use Cmd+Enter to save quickly."</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;</span><span class="tag">Input</span> {...register(<span class="str">'name'</span>)} /<span class="kw">&gt;</span>
+<span class="kw">&lt;/</span><span class="tag">ModalField</span><span class="kw">&gt;</span>
+
+<span class="kw">&lt;</span><span class="tag">ModalField</span> <span class="prop">label</span>=<span class="str">"Notes"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;</span><span class="tag">Textarea</span> {...register(<span class="str">'notes'</span>)} /<span class="kw">&gt;</span>
+<span class="kw">&lt;/</span><span class="tag">ModalField</span><span class="kw">&gt;</span>
+
+<span class="comment">// API
+// label:    string
+// hint?:    string
+// error?:   string       // red hint variant
+// htmlFor?: string       // auto if children has an id
+// children: ReactNode</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───── ModalFieldRow ───── -->
+    <div class="comp">
+      <div class="comp-hdr">
+        <span class="comp-name">&lt;<span class="tag">ModalFieldRow</span>&gt;</span>
+        <span class="comp-blurb">Inline: label left, control right. For compact settings.</span>
+        <span class="badge new">NEW</span>
+      </div>
+      <div class="comp-body">
+        <div class="comp-preview">
+          <div class="modal sm" style="max-width:400px">
+            <div class="modal-body">
+              <div class="modal-section">
+                <div class="field-row"><label class="lbl">Language</label><select class="select" style="width:180px"><option>English</option></select></div>
+                <div class="field-row"><label class="lbl">Daily reward</label><input class="input" style="width:180px" value="drink 1 milk tea" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="comp-code">
+<span class="kw">&lt;</span><span class="tag">ModalFieldRow</span> <span class="prop">label</span>=<span class="str">"Language"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;</span><span class="tag">Select</span> {...} /<span class="kw">&gt;</span>
+<span class="kw">&lt;/</span><span class="tag">ModalFieldRow</span><span class="kw">&gt;</span>
+
+<span class="kw">&lt;</span><span class="tag">ModalFieldRow</span> <span class="prop">label</span>=<span class="str">"Daily reward"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;</span><span class="tag">Input</span> {...} /<span class="kw">&gt;</span>
+<span class="kw">&lt;/</span><span class="tag">ModalFieldRow</span><span class="kw">&gt;</span>
+
+<span class="comment">// API
+// label:    string
+// hint?:    string         // appears under, full-width
+// align?:   'baseline' | 'center'  (default: center)
+// children: ReactNode</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───── ModalActions ───── -->
+    <div class="comp">
+      <div class="comp-hdr">
+        <span class="comp-name">&lt;<span class="tag">ModalActions</span>&gt;</span>
+        <span class="comp-blurb">Right-aligned action row. Pass any &lt;Button&gt;s.</span>
+        <span class="badge refactor">REPLACES · Modal.Footer + bespoke Actions</span>
+      </div>
+      <div class="comp-body">
+        <div class="comp-preview">
+          <div class="modal sm" style="max-width:400px">
+            <div class="modal-body">
+              <p style="margin:0;color:var(--text-dim);font-size:0.9rem">Save your changes before closing?</p>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-ghost">Discard</button>
+              <button class="btn btn-secondary">Cancel</button>
+              <button class="btn btn-primary">Save</button>
+            </div>
+          </div>
+        </div>
+        <div class="comp-code">
+<span class="kw">&lt;</span><span class="tag">Modal</span> ... <span class="prop">footer</span>={
+  <span class="kw">&lt;</span><span class="tag">ModalActions</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;</span><span class="tag">Button</span> <span class="prop">variant</span>=<span class="str">"ghost"</span>     <span class="prop">onClick</span>={discard}<span class="kw">&gt;</span>Discard<span class="kw">&lt;/</span><span class="tag">Button</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;</span><span class="tag">Button</span> <span class="prop">variant</span>=<span class="str">"secondary"</span> <span class="prop">onClick</span>={close}<span class="kw">&gt;</span>Cancel<span class="kw">&lt;/</span><span class="tag">Button</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;</span><span class="tag">Button</span> <span class="prop">variant</span>=<span class="str">"primary"</span>   <span class="prop">onClick</span>={save}<span class="kw">&gt;</span>Save<span class="kw">&lt;/</span><span class="tag">Button</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;/</span><span class="tag">ModalActions</span><span class="kw">&gt;</span>
+} /<span class="kw">&gt;</span>
+
+<span class="comment">// API
+// align?:   'end' (default) | 'between' | 'start'
+// dense?:   boolean      // tighter top padding for confirm-style
+// children: ReactNode    // any number of &lt;Button&gt;s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───── ConfirmModal / AlertModal ───── -->
+    <div class="comp">
+      <div class="comp-hdr">
+        <span class="comp-name">&lt;<span class="tag">ConfirmModal</span>&gt; / &lt;<span class="tag">AlertModal</span>&gt;</span>
+        <span class="comp-blurb">Pre-baked sm dialogs. No bespoke buttons.</span>
+        <span class="badge exists">EXISTS · refactor</span>
+      </div>
+      <div class="comp-body">
+        <div class="comp-preview">
+          <div class="modal sm" style="max-width:400px">
+            <button class="modal-close">×</button>
+            <div class="modal-hdr">
+              <h2 class="modal-title">Leave editing?</h2>
+            </div>
+            <div class="modal-body">
+              <p style="margin:0;color:var(--text-dim);font-size:0.9rem">You have unsaved changes that will be lost.</p>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-secondary">Keep editing</button>
+              <button class="btn btn-primary" style="background:linear-gradient(135deg,#ef4444,#dc2626)">Discard</button>
+            </div>
+          </div>
+        </div>
+        <div class="comp-code">
+<span class="kw">&lt;</span><span class="tag">ConfirmModal</span>
+  <span class="prop">isOpen</span>={dirty &amp;&amp; closing}
+  <span class="prop">onClose</span>={() =&gt; setClosing(<span class="kw">false</span>)}
+  <span class="prop">onConfirm</span>={confirmDiscard}
+  <span class="prop">variant</span>=<span class="str">"danger"</span>
+  <span class="prop">title</span>=<span class="str">"Leave editing?"</span>
+  <span class="prop">message</span>=<span class="str">"You have unsaved changes that will be lost."</span>
+  <span class="prop">confirmText</span>=<span class="str">"Discard"</span>
+  <span class="prop">cancelText</span>=<span class="str">"Keep editing"</span>
+/<span class="kw">&gt;</span>
+
+<span class="comment">// Internal change: drops bespoke ConfirmButton/CancelButton,
+// uses shared &lt;Button&gt; with variant.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Migration map.</b> <code>Field</code> in ReviewModal → <code>ModalField</code>. <code>SettingRow</code> in SettingsModal → <code>ModalFieldRow</code>. <code>Actions</code>/<code>Footer</code>/bespoke button rows → <code>ModalActions</code> + shared <code>Button</code>. <code>ModalFormSection</code>/<code>ModalFormSectionTitle</code> are absorbed into <code>ModalSection</code>.
+    </div>
+  </section>
+
+  <!-- =============================================================
+       SECTION 02 — REVIEW MODAL SHELL
+       ============================================================= -->
+  <section>
+    <div class="sec-hdr">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Review modal shell</h2>
+      <span class="sec-sub">One component for Weekly / Monthly / Quarterly / Yearly</span>
+    </div>
+
+    <p class="note">
+      The shell uses the standard <code style="font-family:ui-monospace,Menlo,monospace;color:var(--code);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:12.5px">Modal size="lg"</code> chrome. Period is a <em>prop</em>, not a structural difference — the only things that change between Weekly/Monthly/Quarterly/Yearly are the title string, the period chip, and the placeholder copy. The body, AI report card, fields, and footer are identical.
+    </p>
+
+    <div class="demo-tabs" role="tablist">
+      <button class="demo-tab active" data-pane="week">Weekly</button>
+      <button class="demo-tab" data-pane="month">Monthly</button>
+      <button class="demo-tab" data-pane="quarter">Quarterly</button>
+      <button class="demo-tab" data-pane="year">Yearly</button>
+    </div>
+
+    <!-- WEEK -->
+    <div class="demo-pane active" id="pane-week">
+      <div class="ex-label">size <b>lg</b> · 880px · same shell, period="week"</div>
+      <div class="ex-stage">
+        <div class="modal lg">
+          <button class="modal-close" aria-label="close">×</button>
+          <div class="modal-hdr">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+              <h2 class="modal-title" style="margin:0">Weekly review</h2>
+              <div class="period-tabs">
+                <button class="period-tab active">Week</button>
+                <button class="period-tab">Month</button>
+                <button class="period-tab">Quarter</button>
+                <button class="period-tab">Year</button>
+              </div>
+            </div>
+            <div class="review-meta">
+              <span class="pill">2026-W19</span>
+              <span>May 4 — May 10, 2026</span>
+              <span style="margin-left:auto">Saved 2 hr ago</span>
+            </div>
+          </div>
+
+          <div class="modal-body">
+
+            <!-- AI report card -->
+            <div class="report-card">
+              <div class="report-head">
+                <span class="report-icon">✦</span>
+                <h3 class="report-title">AI-generated week digest</h3>
+                <button class="report-regenerate">↻ Regenerate</button>
+              </div>
+              <div class="report-body">
+                <p>Shipped 7 of 9 tasks; the modal-system PR and the forecast detail title landed Friday. Pomodoro consistency held at 5/7 days — best run since W14.</p>
+                <p style="color:var(--text-dimmer);font-style:italic">Source: 12 daily entries · 3 quest reviews · 7 forecasts updated.</p>
+              </div>
+            </div>
+
+            <div class="modal-section">
+              <div class="review-grid">
+                <div class="field">
+                  <p class="review-label">Successes</p>
+                  <textarea class="textarea" placeholder="What worked this week? One per line.">Modal standardization spec landed
+Forecast bug squashed
+Pomodoro 5/7</textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Gratitude</p>
+                  <textarea class="textarea" placeholder="Who/what made this week better?"></textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Adventures</p>
+                  <textarea class="textarea" placeholder="Where did you stretch?"></textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Excitements</p>
+                  <textarea class="textarea" placeholder="What's pulling you into next week?"></textarea>
+                </div>
+                <div class="field full">
+                  <p class="review-label">Affirmation</p>
+                  <textarea class="textarea" style="min-height:56px" placeholder="One sentence to carry forward."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-ghost">Cancel</button>
+            <button class="btn btn-secondary">Save draft</button>
+            <button class="btn btn-primary">Save review · ⌘↵</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTH -->
+    <div class="demo-pane" id="pane-month">
+      <div class="ex-label">size <b>lg</b> · 880px · same shell, period="month"</div>
+      <div class="ex-stage">
+        <div class="modal lg">
+          <button class="modal-close" aria-label="close">×</button>
+          <div class="modal-hdr">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+              <h2 class="modal-title" style="margin:0">Monthly review</h2>
+              <div class="period-tabs">
+                <button class="period-tab">Week</button>
+                <button class="period-tab active">Month</button>
+                <button class="period-tab">Quarter</button>
+                <button class="period-tab">Year</button>
+              </div>
+            </div>
+            <div class="review-meta">
+              <span class="pill">2026-04</span>
+              <span>April 2026</span>
+              <span style="margin-left:auto">Not yet saved</span>
+            </div>
+          </div>
+
+          <div class="modal-body">
+            <div class="report-card">
+              <div class="report-head">
+                <span class="report-icon">✦</span>
+                <h3 class="report-title">AI-generated month digest</h3>
+                <button class="report-regenerate">↻ Regenerate</button>
+              </div>
+              <div class="report-body">
+                <p>April was front-loaded — 18 tasks shipped weeks 14–15, then a dip mid-month around the migration. Two quests closed; one rolled over to May.</p>
+                <p style="color:var(--text-dimmer);font-style:italic">Source: 4 weekly reviews · 28 daily entries · 11 quest events.</p>
+              </div>
+            </div>
+
+            <div class="modal-section">
+              <div class="review-grid">
+                <div class="field">
+                  <p class="review-label">Successes</p>
+                  <textarea class="textarea" placeholder="What worked this month?"></textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Gratitude</p>
+                  <textarea class="textarea" placeholder=""></textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Adventures</p>
+                  <textarea class="textarea" placeholder=""></textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Excitements</p>
+                  <textarea class="textarea" placeholder=""></textarea>
+                </div>
+                <div class="field full">
+                  <p class="review-label">Affirmation</p>
+                  <textarea class="textarea" style="min-height:56px" placeholder=""></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-ghost">Cancel</button>
+            <button class="btn btn-secondary">Save draft</button>
+            <button class="btn btn-primary">Save review · ⌘↵</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUARTER -->
+    <div class="demo-pane" id="pane-quarter">
+      <div class="ex-label">size <b>lg</b> · 880px · same shell, period="quarter"</div>
+      <div class="ex-stage">
+        <div class="modal lg">
+          <button class="modal-close" aria-label="close">×</button>
+          <div class="modal-hdr">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+              <h2 class="modal-title" style="margin:0">Quarterly review</h2>
+              <div class="period-tabs">
+                <button class="period-tab">Week</button>
+                <button class="period-tab">Month</button>
+                <button class="period-tab active">Quarter</button>
+                <button class="period-tab">Year</button>
+              </div>
+            </div>
+            <div class="review-meta">
+              <span class="pill">2026-Q2</span>
+              <span>April — June 2026</span>
+              <span style="margin-left:auto">Not yet saved</span>
+            </div>
+          </div>
+
+          <div class="modal-body">
+            <div class="report-card">
+              <div class="report-head">
+                <span class="report-icon">✦</span>
+                <h3 class="report-title">AI-generated quarter digest</h3>
+                <button class="report-regenerate">↻ Regenerate</button>
+              </div>
+              <div class="report-body">
+                <p style="color:var(--text-dimmer);font-style:italic">Quarter pane data is being aggregated — see <a href="#" style="color:var(--text-dim)">OOS-02</a>. Once weekly reviews accumulate, the digest renders here.</p>
+              </div>
+            </div>
+
+            <div class="modal-section">
+              <div class="review-grid">
+                <div class="field">
+                  <p class="review-label">Successes</p>
+                  <textarea class="textarea" placeholder="What worked this quarter?"></textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Gratitude</p>
+                  <textarea class="textarea"></textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Adventures</p>
+                  <textarea class="textarea"></textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Excitements</p>
+                  <textarea class="textarea"></textarea>
+                </div>
+                <div class="field full">
+                  <p class="review-label">Affirmation</p>
+                  <textarea class="textarea" style="min-height:56px"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-ghost">Cancel</button>
+            <button class="btn btn-secondary">Save draft</button>
+            <button class="btn btn-primary">Save review · ⌘↵</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- YEAR -->
+    <div class="demo-pane" id="pane-year">
+      <div class="ex-label">size <b>lg</b> · 880px · same shell, period="year"</div>
+      <div class="ex-stage">
+        <div class="modal lg">
+          <button class="modal-close" aria-label="close">×</button>
+          <div class="modal-hdr">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+              <h2 class="modal-title" style="margin:0">Yearly review</h2>
+              <div class="period-tabs">
+                <button class="period-tab">Week</button>
+                <button class="period-tab">Month</button>
+                <button class="period-tab">Quarter</button>
+                <button class="period-tab active">Year</button>
+              </div>
+            </div>
+            <div class="review-meta">
+              <span class="pill">2025</span>
+              <span>The year of 2025</span>
+              <span style="margin-left:auto">Saved Jan 12, 2026</span>
+            </div>
+          </div>
+
+          <div class="modal-body">
+            <div class="report-card">
+              <div class="report-head">
+                <span class="report-icon">✦</span>
+                <h3 class="report-title">AI-generated year digest</h3>
+                <button class="report-regenerate">↻ Regenerate</button>
+              </div>
+              <div class="report-body">
+                <p>Defining moves: launched the modal system (Q2), shipped 4 seasons of quests, kept a 213-day journaling streak. Habit graph held above 80% for 9 of 12 months.</p>
+                <p style="color:var(--text-dimmer);font-style:italic">Source: 4 quarterly reviews · 52 weekly reviews · 213 daily entries.</p>
+              </div>
+            </div>
+
+            <div class="modal-section">
+              <div class="review-grid">
+                <div class="field">
+                  <p class="review-label">Successes</p>
+                  <textarea class="textarea">Shipped the design system
+Held journaling streak
+Closed Q3 quest line</textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Gratitude</p>
+                  <textarea class="textarea">The team
+The early users
+The quiet weeks</textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Adventures</p>
+                  <textarea class="textarea">First conference talk
+Iceland trip
+Public roadmap</textarea>
+                </div>
+                <div class="field">
+                  <p class="review-label">Excitements</p>
+                  <textarea class="textarea">2026 reflection redesign
+Multi-user mode
+The book</textarea>
+                </div>
+                <div class="field full">
+                  <p class="review-label">Affirmation</p>
+                  <textarea class="textarea" style="min-height:56px">Steady, generous, unhurried — and still shipping.</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-ghost">Close</button>
+            <button class="btn btn-secondary">Save draft</button>
+            <button class="btn btn-primary">Save review · ⌘↵</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- =============================================================
+       SECTION 03 — BEFORE / AFTER (REVIEW)
+       ============================================================= -->
+  <section>
+    <div class="sec-hdr">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">Before / after — Reflection · weekly</h2>
+      <span class="sec-sub">Same content, standardized shell</span>
+    </div>
+
+    <div class="ba">
+
+      <div class="ba-col">
+        <h4 class="bad">Before · bespoke chrome</h4>
+        <div class="ba-stage">
+          <div class="old-modal">
+            <div class="old-header">
+              <h2>Weekly review</h2>
+              <span class="old-meta">2026-W19</span>
+            </div>
+            <p class="old-label">Successes</p>
+            <textarea class="old-textarea" placeholder="Wins, big or small">Modal standardization landed.</textarea>
+            <p class="old-label">Gratitude</p>
+            <textarea class="old-textarea" placeholder=""></textarea>
+            <p class="old-label">Adventures</p>
+            <textarea class="old-textarea" placeholder=""></textarea>
+            <p class="old-label">Excitements</p>
+            <textarea class="old-textarea" placeholder=""></textarea>
+            <p class="old-label">Affirmation</p>
+            <textarea class="old-textarea" placeholder="" rows="2"></textarea>
+            <div class="old-actions">
+              <button class="old-btn s">Cancel</button>
+              <button class="old-btn p">Save</button>
+            </div>
+          </div>
+        </div>
+        <ul>
+          <li>Own <code>Scrim</code>, <code>Modal</code>, <code>Header</code>, <code>Field</code>, <code>Btn</code> styled components — bypasses shared <code>&lt;Modal&gt;</code></li>
+          <li>Header has its own border and font sizes</li>
+          <li>Single 460px column — long scrolling form</li>
+          <li>AI <code>ReportPanel</code> is bolted at top with no card treatment</li>
+          <li>Buttons use a one-off teal gradient unique to Reflection</li>
+          <li>No period switcher inside — period is set by parent only</li>
+        </ul>
+      </div>
+
+      <div class="ba-col">
+        <h4 class="good">After · shared shell</h4>
+        <div class="ba-stage">
+          <div class="modal lg" style="transform:scale(.78);transform-origin:top center;margin-bottom:-110px">
+            <button class="modal-close">×</button>
+            <div class="modal-hdr">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+                <h2 class="modal-title" style="margin:0">Weekly review</h2>
+                <div class="period-tabs">
+                  <button class="period-tab active">Week</button>
+                  <button class="period-tab">Month</button>
+                  <button class="period-tab">Quarter</button>
+                  <button class="period-tab">Year</button>
+                </div>
+              </div>
+              <div class="review-meta">
+                <span class="pill">2026-W19</span>
+                <span>May 4 — May 10, 2026</span>
+              </div>
+            </div>
+            <div class="modal-body">
+              <div class="report-card">
+                <div class="report-head">
+                  <span class="report-icon">✦</span>
+                  <h3 class="report-title">AI digest</h3>
+                  <button class="report-regenerate">↻</button>
+                </div>
+                <div class="report-body">
+                  <p>Shipped 7/9 tasks · Pomodoro 5/7 days</p>
+                </div>
+              </div>
+              <div class="modal-section">
+                <div class="review-grid">
+                  <div class="field"><p class="review-label">Successes</p><textarea class="textarea" style="min-height:54px">Modal standardization landed</textarea></div>
+                  <div class="field"><p class="review-label">Gratitude</p><textarea class="textarea" style="min-height:54px"></textarea></div>
+                  <div class="field"><p class="review-label">Adventures</p><textarea class="textarea" style="min-height:54px"></textarea></div>
+                  <div class="field"><p class="review-label">Excitements</p><textarea class="textarea" style="min-height:54px"></textarea></div>
+                  <div class="field full"><p class="review-label">Affirmation</p><textarea class="textarea" style="min-height:48px"></textarea></div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-ghost">Cancel</button>
+              <button class="btn btn-secondary">Save draft</button>
+              <button class="btn btn-primary">Save · ⌘↵</button>
+            </div>
+          </div>
+        </div>
+        <ul>
+          <li>Wrapped in shared <code>&lt;Modal size="lg"&gt;</code> — inherits all tokens, close button, scrim, scroll-lock, focus trap</li>
+          <li>Period switcher in header — same modal handles Week/Month/Quarter/Year</li>
+          <li>AI digest gets a proper card with teal accent (preserves the Reflection palette)</li>
+          <li>Two-column field grid uses ~75% less vertical scroll</li>
+          <li>Footer adds "Save draft" to match other create-flow modals</li>
+          <li>Buttons are the shared <code>&lt;Button&gt;</code> — variant-driven</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       SECTION 04 — IMPLEMENTATION SKETCH
+       ============================================================= -->
+  <section>
+    <div class="sec-hdr">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">Implementation sketch</h2>
+      <span class="sec-sub">What the refactored ReviewModal looks like</span>
+    </div>
+
+    <div class="comp">
+      <div class="comp-hdr">
+        <span class="comp-name">ReviewModal.tsx</span>
+        <span class="comp-blurb">~120 lines · was 288</span>
+        <span class="badge refactor">REFACTOR</span>
+      </div>
+      <div class="comp-code" style="border-top:1px solid var(--line);padding:24px 28px">
+<span class="comment">// src/features/reflection/components/ReviewModal.tsx</span>
+<span class="kw">import</span> { Modal, Button, Textarea } <span class="kw">from</span> <span class="str">'../../../components/ui'</span>;
+<span class="kw">import</span> { ModalSection, ModalField, ModalActions } <span class="kw">from</span> <span class="str">'../../../components/ui'</span>;
+<span class="kw">import</span> { PeriodSwitcher } <span class="kw">from</span> <span class="str">'./PeriodSwitcher'</span>;
+<span class="kw">import</span> { ReportCard } <span class="kw">from</span> <span class="str">'./ReportCard'</span>;       <span class="comment">// extracted from ReportPanel</span>
+
+<span class="kw">interface</span> Props {
+  isOpen: <span class="tag">boolean</span>;
+  period: ReflectionSwitcherPeriod;
+  dateKey: <span class="tag">string</span>;
+  onClose: () =&gt; <span class="tag">void</span>;
+}
+
+<span class="kw">export function</span> <span class="tag">ReviewModal</span>({ isOpen, period, dateKey, onClose }: Props) {
+  <span class="kw">const</span> { t } = useTranslation();
+  <span class="kw">const</span> { values, set, save, regenerate, report, savedAt, dirty } =
+    useReviewDraft(period, dateKey);          <span class="comment">// new hook — extracts state mgmt</span>
+
+  <span class="kw">return</span> (
+    <span class="kw">&lt;</span><span class="tag">Modal</span>
+      <span class="prop">isOpen</span>={isOpen}
+      <span class="prop">onClose</span>={onClose}
+      <span class="prop">size</span>=<span class="str">"lg"</span>
+      <span class="prop">title</span>={t(PERIOD_TITLE_KEY[period])}
+      <span class="prop">subtitle</span>={<span class="kw">&lt;</span><span class="tag">ReviewMeta</span> <span class="prop">period</span>={period} <span class="prop">dateKey</span>={dateKey} <span class="prop">savedAt</span>={savedAt} /<span class="kw">&gt;</span>}
+      <span class="prop">headerActions</span>={<span class="kw">&lt;</span><span class="tag">PeriodSwitcher</span> /<span class="kw">&gt;</span>}    <span class="comment">// new optional slot in Modal</span>
+      <span class="prop">footer</span>={
+        <span class="kw">&lt;</span><span class="tag">ModalActions</span><span class="kw">&gt;</span>
+          <span class="kw">&lt;</span><span class="tag">Button</span> <span class="prop">variant</span>=<span class="str">"ghost"</span>     <span class="prop">onClick</span>={onClose}<span class="kw">&gt;</span>{t(<span class="str">'common.cancel'</span>)}<span class="kw">&lt;/</span><span class="tag">Button</span><span class="kw">&gt;</span>
+          <span class="kw">&lt;</span><span class="tag">Button</span> <span class="prop">variant</span>=<span class="str">"secondary"</span> <span class="prop">onClick</span>={() =&gt; save({ draft: <span class="kw">true</span> })}<span class="kw">&gt;</span>Save draft<span class="kw">&lt;/</span><span class="tag">Button</span><span class="kw">&gt;</span>
+          <span class="kw">&lt;</span><span class="tag">Button</span> <span class="prop">variant</span>=<span class="str">"primary"</span>   <span class="prop">onClick</span>={save} <span class="prop">disabled</span>={!dirty}<span class="kw">&gt;</span>
+            {t(<span class="str">'reflection.review.save'</span>)} · ⌘↵
+          <span class="kw">&lt;/</span><span class="tag">Button</span><span class="kw">&gt;</span>
+        <span class="kw">&lt;/</span><span class="tag">ModalActions</span><span class="kw">&gt;</span>
+      }
+    <span class="kw">&gt;</span>
+      <span class="kw">&lt;</span><span class="tag">ReportCard</span> <span class="prop">report</span>={report} <span class="prop">onRegenerate</span>={regenerate} /<span class="kw">&gt;</span>
+
+      <span class="kw">&lt;</span><span class="tag">ModalSection</span> <span class="prop">borderless</span><span class="kw">&gt;</span>
+        <span class="kw">&lt;</span><span class="tag">ReviewGrid</span><span class="kw">&gt;</span>                            <span class="comment">// 2-col helper</span>
+          <span class="kw">&lt;</span><span class="tag">ModalField</span> <span class="prop">label</span>=<span class="str">"Successes"</span><span class="kw">&gt;</span>
+            <span class="kw">&lt;</span><span class="tag">Textarea</span> <span class="prop">value</span>={values.successes} <span class="prop">onChange</span>={(e) =&gt; set(<span class="str">'successes'</span>, e.target.value)} /<span class="kw">&gt;</span>
+          <span class="kw">&lt;/</span><span class="tag">ModalField</span><span class="kw">&gt;</span>
+          <span class="comment">// …gratitude / adventures / excitements …</span>
+          <span class="kw">&lt;</span><span class="tag">ModalField</span> <span class="prop">label</span>=<span class="str">"Affirmation"</span> <span class="prop">fullWidth</span><span class="kw">&gt;</span>
+            <span class="kw">&lt;</span><span class="tag">Textarea</span> <span class="prop">rows</span>={<span class="str">2</span>} <span class="prop">value</span>={values.affirmation} ... /<span class="kw">&gt;</span>
+          <span class="kw">&lt;/</span><span class="tag">ModalField</span><span class="kw">&gt;</span>
+        <span class="kw">&lt;/</span><span class="tag">ReviewGrid</span><span class="kw">&gt;</span>
+      <span class="kw">&lt;/</span><span class="tag">ModalSection</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;/</span><span class="tag">Modal</span><span class="kw">&gt;</span>
+  );
+}
+        </div>
+      </div>
+
+      <div class="callout">
+        <b>Two small additions to <code>Modal</code> to make this clean:</b>
+        <br/>(1) Optional <code>headerActions</code> slot — renders inline next to title, used here for <code>&lt;PeriodSwitcher&gt;</code>.
+        <br/>(2) <code>subtitle</code> accepts a ReactNode (not just string), so the meta row can be a small component.
+        <br/>Both are additive — no existing modals break.
+      </div>
+  </section>
+
+  <!-- =============================================================
+       SECTION 05 — FILE / PR PLAN
+       ============================================================= -->
+  <section>
+    <div class="sec-hdr">
+      <span class="sec-num">05</span>
+      <h2 class="sec-title">Files to touch</h2>
+      <span class="sec-sub">Component primitives + Review refactor</span>
+    </div>
+
+    <div class="comp">
+      <div class="comp-hdr">
+        <span class="comp-name">PR 1 · Add primitives</span>
+        <span class="comp-blurb">Net new — no behavior change anywhere yet.</span>
+        <span class="badge new">NEW</span>
+      </div>
+      <div class="comp-code" style="border-top:1px solid var(--line);padding:20px 28px">
+<span class="prop">add</span>    src/components/ui/ModalSection.tsx        <span class="comment">// + ModalField + ModalFieldRow + ModalActions</span>
+<span class="prop">edit</span>   src/components/ui/Modal.tsx               <span class="comment">// headerActions slot · subtitle: ReactNode · drop 'full'</span>
+<span class="prop">edit</span>   src/components/ui/index.ts                <span class="comment">// export new primitives</span>
+<span class="prop">edit</span>   src/styles/modalFormTokens.ts             <span class="comment">// new values per spec §1</span>
+<span class="prop">remove</span> src/components/ui/ModalFormSection.tsx    <span class="comment">// absorbed into ModalSection</span>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-hdr">
+        <span class="comp-name">PR 2 · Refactor ReviewModal</span>
+        <span class="comp-blurb">Reflection tab adopts the shared shell.</span>
+        <span class="badge refactor">REFACTOR</span>
+      </div>
+      <div class="comp-code" style="border-top:1px solid var(--line);padding:20px 28px">
+<span class="prop">edit</span>   src/features/reflection/components/ReviewModal.tsx
+<span class="prop">add</span>    src/features/reflection/components/ReportCard.tsx       <span class="comment">// extracted from ReportPanel</span>
+<span class="prop">add</span>    src/features/reflection/components/ReviewGrid.tsx       <span class="comment">// 2-col layout helper</span>
+<span class="prop">add</span>    src/features/reflection/hooks/useReviewDraft.ts         <span class="comment">// extracted state mgmt</span>
+<span class="prop">edit</span>   src/features/reflection/components/PeriodSwitcher.tsx   <span class="comment">// optional: render inline in modal header</span>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-hdr">
+        <span class="comp-name">PR 3 · Adopt primitives elsewhere</span>
+        <span class="comp-blurb">Per-modal: swap in primitives, bump size= prop.</span>
+        <span class="badge refactor">FOLLOW-UPS</span>
+      </div>
+      <div class="comp-code" style="border-top:1px solid var(--line);padding:20px 28px">
+<span class="prop">edit</span>   src/features/settings/components/SettingsModal.tsx
+<span class="prop">edit</span>   src/features/settings/components/DataManagementModal.tsx
+<span class="prop">edit</span>   src/features/daily/components/TaskFormModal.tsx
+<span class="prop">edit</span>   src/features/daily/components/DailySuccessModal.tsx
+<span class="prop">edit</span>   src/features/daily/components/TaskReviewModal.tsx
+<span class="prop">edit</span>   src/features/quest/components/QuestReviewModal.tsx
+<span class="prop">edit</span>   src/features/season/components/SeasonReviewModal.tsx
+<span class="prop">edit</span>   src/features/forecast/ForecastDetailModal.tsx           <span class="comment">// + title= fix (BUG-04)</span>
+<span class="prop">edit</span>   src/features/rewards/components/RewardEditModal.tsx
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Order matters:</b> PR 1 ships primitives without touching consumers. PR 2 proves the shell on the messiest modal (Review — currently the worst fork). PR 3 fans out the cleanup over multiple small PRs (one per feature folder) so review load stays low.
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // Tab switcher for the 4-period demo
+  document.querySelectorAll('.demo-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const which = tab.dataset.pane;
+      document.querySelectorAll('.demo-tab').forEach((t) => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.demo-pane').forEach((p) => {
+        p.classList.toggle('active', p.id === 'pane-' + which);
+      });
+    });
+  });
+</script>
+</body>
+</html>

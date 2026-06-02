@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Reflect Review — Migration Options — Earth Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0f1217;
+    --bg-1:      #161a21;
+    --bg-2:      #1c2129;
+    --bg-3:      #232936;
+    --bg-overlay:#0a0c11;
+    --line:      #2a313d;
+    --line-soft: #1f2530;
+    --text:      #e8eaed;
+    --text-dim:  #aab2bd;
+    --text-dimmer:#7a8290;
+    --accent:    #8b5cf6;
+    --accent-2:  #3b82f6;
+    --teal:      #2aa198;
+    --teal-2:    #268bd2;
+    --good:      #6ec07a;
+    --warn:      #f0a85a;
+    --bad:       #e07b6b;
+    --code:      #f9b859;
+
+    --t-xs:   0.75rem;
+    --t-sm:   0.875rem;
+    --t-base: 1rem;
+    --t-lg:   1.125rem;
+    --t-xl:   1.25rem;
+    --t-2xl:  1.5rem;
+    --t-3xl:  2rem;
+
+    --w-normal:   400;
+    --w-medium:   500;
+    --w-semibold: 600;
+    --w-bold:     700;
+
+    --ff-body:    "Fraunces", Georgia, "Times New Roman", serif;
+    --ff-display: "Cinzel", "Fraunces", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--ff-body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  code {
+    background: rgba(255,255,255,.06);
+    padding: 1px 6px; border-radius: 4px;
+    color: var(--code); font-size: 0.78em;
+  }
+
+  .page { max-width: 1400px; margin: 0 auto; padding: 56px 32px 120px; }
+  .eyebrow {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--text-dimmer); margin: 0 0 14px;
+  }
+  h1 {
+    font-family: var(--ff-display);
+    font-size: 38px; line-height: 1.1; font-weight: 600;
+    margin: 0 0 14px; letter-spacing: 0.01em; text-transform: uppercase;
+  }
+  .lede { font-size: 16px; color: var(--text-dim); max-width: 760px; margin: 0 0 8px; }
+  .meta-lede {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px; color: var(--text-dimmer);
+    margin-top: 18px;
+  }
+
+  /* ===== three-column comparison ===== */
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+    margin-top: 40px;
+  }
+  .col {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .col-hdr {
+    padding: 18px 22px 14px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .col-num {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px; letter-spacing: 0.1em;
+    color: var(--text-dimmer);
+    margin-bottom: 6px;
+  }
+  .col-title {
+    font-family: var(--ff-display);
+    font-size: 18px; font-weight: 600;
+    letter-spacing: 0.02em; text-transform: uppercase;
+    margin: 0 0 4px;
+  }
+  .col-blurb { font-size: 12.5px; color: var(--text-dim); margin: 0; line-height: 1.5; }
+
+  .stage {
+    background:
+      repeating-linear-gradient(45deg, #0d1015 0 2px, transparent 2px 14px),
+      var(--bg-overlay);
+    padding: 24px 16px;
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 540px;
+  }
+  .stage-scale {
+    transform: scale(0.85);
+    transform-origin: top center;
+    width: 100%;
+  }
+
+  /* ===== feature checklist beneath each col ===== */
+  .feats {
+    padding: 16px 22px 20px;
+    border-top: 1px solid var(--line-soft);
+    background: var(--bg-1);
+  }
+  .feats h4 {
+    margin: 0 0 10px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-dimmer);
+  }
+  .feats ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: var(--text-dim); }
+  .feats li::marker { color: var(--text-dimmer); }
+  .feats .good::before { content: "+ "; color: var(--good); font-family: ui-monospace, Menlo, monospace; }
+  .feats .meh::before  { content: "= "; color: var(--text-dimmer); font-family: ui-monospace, Menlo, monospace; }
+  .feats .bad::before  { content: "− "; color: var(--bad); font-family: ui-monospace, Menlo, monospace; }
+  .feats li.good, .feats li.meh, .feats li.bad { list-style: none; margin-left: -18px; }
+
+  /* ===========================================================
+     MODAL VARIANT A — TODAY (BESPOKE)
+     =========================================================== */
+  .v-today {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(7, 54, 66, 0.3);
+    width: 100%;
+    max-width: 360px; /* visually represents 720px scaled down */
+    padding: 18px 20px;
+    position: relative;
+  }
+  .v-today .hdr {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 10px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .v-today .hdr h2 {
+    margin: 0;
+    font-family: var(--ff-body);
+    font-size: var(--t-xl);
+    font-weight: var(--w-bold);
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .v-today .hdr .meta {
+    font-family: var(--ff-body);
+    font-size: var(--t-xs);
+    color: var(--text-dimmer);
+  }
+  .v-today .report-collapsed {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: var(--t-xs); font-weight: var(--w-semibold);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .v-today .report-collapsed::after {
+    content: "▸";
+    color: var(--text-dimmer);
+  }
+  .v-today .regen-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 10px; color: var(--text-dim);
+    cursor: pointer;
+  }
+  .v-today .field { margin-bottom: 12px; }
+  .v-today .field label {
+    display: block;
+    font-size: var(--t-xs);
+    font-weight: var(--w-semibold);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .v-today .field textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 7px 10px;
+    background: var(--bg-overlay);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--ff-body);
+    font-size: var(--t-sm);
+    resize: none;
+  }
+  .v-today .actions {
+    display: flex; gap: 8px; justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .v-today .btn {
+    padding: 7px 14px; border-radius: 8px;
+    font-size: var(--t-sm); font-weight: var(--w-medium);
+    cursor: pointer;
+    font-family: var(--ff-body);
+  }
+  .v-today .btn.cancel {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+  }
+  .v-today .btn.save {
+    background: linear-gradient(135deg, #268bd2, #2aa198);
+    border: none;
+    color: #fff;
+  }
+
+  /* ===========================================================
+     MODAL VARIANT B — MINIMAL MIGRATION (shared <Modal>)
+     =========================================================== */
+  .v-minimal {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px -12px rgba(0,0,0,.6);
+    width: 100%;
+    max-width: 340px; /* visually represents 680px md scaled */
+    padding: 18px 20px;
+    position: relative;
+  }
+  .v-minimal .close {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(107,114,128,0.2);
+    border: 1px solid #6b7280;
+    color: #9ca3af;
+    font-size: 18px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .v-minimal .hdr {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .v-minimal .hdr h2 {
+    margin: 0;
+    font-family: var(--ff-body);
+    font-size: var(--t-xl);
+    font-weight: var(--w-semibold);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .v-minimal .hdr .meta {
+    font-family: var(--ff-body);
+    font-size: var(--t-sm);
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .v-minimal .report-collapsed {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: var(--t-xs); font-weight: var(--w-semibold);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .v-minimal .report-collapsed::after {
+    content: "▸";
+    color: var(--text-dimmer);
+  }
+  .v-minimal .field { margin-bottom: 12px; }
+  .v-minimal .field label {
+    display: block;
+    font-size: var(--t-xs);
+    font-weight: var(--w-semibold);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .v-minimal .field textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 7px 10px;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--ff-body);
+    font-size: var(--t-sm);
+    resize: none;
+  }
+  .v-minimal .actions {
+    display: flex; gap: 10px; justify-content: center;
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .v-minimal .btn {
+    padding: 8px 16px; border-radius: 8px;
+    font-size: var(--t-sm); font-weight: var(--w-medium);
+    cursor: pointer;
+    font-family: var(--ff-body);
+  }
+  .v-minimal .btn.cancel {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+  .v-minimal .btn.save {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none;
+    color: #fff;
+  }
+
+  /* ===========================================================
+     MODAL VARIANT C — FULL MOCKUP REDESIGN
+     =========================================================== */
+  .v-full {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 20px 50px -12px rgba(0,0,0,.6);
+    width: 100%;
+    max-width: 440px; /* visually represents 880px lg scaled */
+    padding: 14px 18px;
+    position: relative;
+  }
+  .v-full .close-min {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 24px; height: 24px;
+    border-radius: 5px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-dimmer);
+    font-size: 18px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .v-full .hdr { padding-right: 32px; margin-bottom: 10px; }
+  .v-full .hdr-top {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 6px;
+  }
+  .v-full .hdr h2 {
+    margin: 0;
+    font-family: var(--ff-body);
+    font-size: var(--t-xl);
+    font-weight: var(--w-semibold);
+    color: var(--text);
+    letter-spacing: -0.005em;
+  }
+  .v-full .switcher {
+    display: inline-flex;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 2px;
+    margin-left: auto;
+  }
+  .v-full .switcher button {
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: var(--ff-body);
+  }
+  .v-full .switcher button.active {
+    background: rgba(139,92,246,.18);
+    color: #fff;
+  }
+  .v-full .hdr-meta {
+    display: flex; align-items: center; gap: 8px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    color: var(--text-dimmer);
+  }
+  .v-full .hdr-meta .pill {
+    background: rgba(255,255,255,.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text-dim);
+  }
+  .v-full .report-card {
+    background: rgba(42, 161, 152, 0.08);
+    border: 1px solid rgba(42, 161, 152, 0.25);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .v-full .report-card .head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .v-full .report-card .icon {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal-2), var(--teal));
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; color: #fff;
+  }
+  .v-full .report-card .title {
+    font-size: var(--t-xs); font-weight: var(--w-semibold);
+    color: var(--text);
+  }
+  .v-full .report-card .regen {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--teal);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .v-full .report-card .body {
+    color: var(--text-dim);
+    font-size: var(--t-xs);
+    line-height: 1.55;
+  }
+  .v-full .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .v-full .field { display: flex; flex-direction: column; gap: 4px; }
+  .v-full .field.full { grid-column: 1 / -1; }
+  .v-full .field label {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .v-full .field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 6px 8px;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--ff-body);
+    font-size: 11.5px;
+    resize: none;
+  }
+  .v-full .actions {
+    display: flex; gap: 6px; justify-content: flex-end;
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .v-full .btn {
+    padding: 6px 12px; border-radius: 6px;
+    font-size: var(--t-xs); font-weight: var(--w-medium);
+    cursor: pointer;
+    font-family: var(--ff-body);
+  }
+  .v-full .btn.ghost {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+  }
+  .v-full .btn.secondary {
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+  .v-full .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none;
+    color: #fff;
+  }
+
+  /* ===== comparison table ===== */
+  section.compare { margin-top: 60px; }
+  .sec-hdr {
+    display: flex; align-items: baseline; gap: 14px;
+    margin-bottom: 22px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .sec-num {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px; color: var(--text-dimmer); letter-spacing: 0.1em;
+  }
+  .sec-title {
+    font-family: var(--ff-display);
+    font-size: 22px; font-weight: 600;
+    margin: 0; letter-spacing: 0.02em; text-transform: uppercase;
+  }
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .cmp-table th, .cmp-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+  }
+  .cmp-table tr:last-child td { border-bottom: none; }
+  .cmp-table th {
+    background: var(--bg-2);
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-dimmer);
+    font-weight: 500;
+  }
+  .cmp-table th.dim { color: var(--text-dimmer); width: 180px; }
+  .cmp-table td { color: var(--text-dim); }
+  .cmp-table td.aspect {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .cmp-table td .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+  }
+  .pill.same { background: rgba(122,130,144,.18); color: var(--text-dimmer); }
+  .pill.delta { background: rgba(240,168,90,.16); color: var(--warn); }
+  .pill.new { background: rgba(110,192,122,.14); color: var(--good); }
+
+  /* ===== callout ===== */
+  .callout {
+    background: rgba(139,92,246,.08);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-top: 32px;
+  }
+  .callout b { color: var(--text); }
+
+  /* ===== pick-list ===== */
+  .pick {
+    margin-top: 40px;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px 26px;
+  }
+  .pick h3 {
+    margin: 0 0 14px;
+    font-family: var(--ff-display);
+    font-size: 16px; font-weight: 600;
+    letter-spacing: 0.02em; text-transform: uppercase;
+    color: var(--text);
+  }
+  .pick ol { margin: 0; padding-left: 22px; }
+  .pick li {
+    margin-bottom: 10px;
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .pick li b { color: var(--text); }
+  .pick li .tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(255,255,255,.05);
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 10.5px;
+    color: var(--text-dimmer);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <p class="eyebrow">Priaxis · Earth Online · Reflect Review</p>
+    <h1>Reflect Review — Migration Options</h1>
+    <p class="lede">
+      Three concrete renderings of the same Weekly review form, to make the migration choice tangible.
+      Same content; the difference is how much of the <a href="Reusable Modal Components.html" style="color:var(--text);text-decoration:underline">Reusable Modal Components</a> mockup the migration adopts.
+    </p>
+    <p class="meta-lede">renders are scaled ~85% to fit side-by-side · actual widths labeled per column</p>
+  </header>
+
+  <div class="cols">
+
+    <!-- ============================================================ -->
+    <!-- COL A — TODAY                                                -->
+    <!-- ============================================================ -->
+    <div class="col">
+      <div class="col-hdr">
+        <div class="col-num">A · STATUS QUO</div>
+        <h3 class="col-title">Today (bespoke)</h3>
+        <p class="col-blurb">Own <code>Scrim</code> + <code>Modal</code> + <code>Field</code> + <code>Btn</code>. ~720px. Teal-gradient save. Collapsible report.</p>
+      </div>
+      <div class="stage">
+        <div class="stage-scale">
+          <div class="v-today">
+            <div class="hdr">
+              <h2>Weekly review</h2>
+              <span class="meta">2026-W19</span>
+            </div>
+            <div class="report-collapsed">
+              <span>AI digest · May 14</span>
+              <button class="regen-btn">↻ regen</button>
+            </div>
+            <div class="field">
+              <label>Successes</label>
+              <textarea>Modal standardization landed
+Forecast bug squashed
+Pomodoro 5/7</textarea>
+            </div>
+            <div class="field">
+              <label>Gratitude</label>
+              <textarea></textarea>
+            </div>
+            <div class="field">
+              <label>Adventures</label>
+              <textarea></textarea>
+            </div>
+            <div class="field">
+              <label>Excitements</label>
+              <textarea></textarea>
+            </div>
+            <div class="field">
+              <label>Affirmation</label>
+              <textarea></textarea>
+            </div>
+            <div class="actions">
+              <button class="btn cancel">Cancel</button>
+              <button class="btn save">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feats">
+        <h4>Where it stands</h4>
+        <ul>
+          <li class="meh">720px bespoke width</li>
+          <li class="meh">Left-aligned title · right-aligned meta</li>
+          <li class="meh">Solid, body-font title</li>
+          <li class="meh">No close button (Esc / outside-click only)</li>
+          <li class="meh">Collapsible <code>&lt;details&gt;</code> ReportPanel</li>
+          <li class="meh">Single-column stacked fields</li>
+          <li class="meh">Teal-gradient Save button</li>
+          <li class="meh">Cancel + Save only</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- COL B — MINIMAL MIGRATION                                    -->
+    <!-- ============================================================ -->
+    <div class="col">
+      <div class="col-hdr">
+        <div class="col-num">B · MINIMAL MIGRATION</div>
+        <h3 class="col-title">Token snap + shared shell</h3>
+        <p class="col-blurb">Drop bespoke chrome. Adopt shared <code>&lt;Modal size="md"&gt;</code> (680px) + <code>&lt;Button&gt;</code>. Layout & fields unchanged. <b>Recommended.</b></p>
+      </div>
+      <div class="stage">
+        <div class="stage-scale">
+          <div class="v-minimal">
+            <button class="close" aria-label="close">×</button>
+            <div class="hdr">
+              <h2>Weekly review</h2>
+              <div class="meta">2026-W19 · May 4 — May 10</div>
+            </div>
+            <div class="report-collapsed">
+              <span>AI digest · May 14</span>
+              <button class="regen-btn" style="background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:10px;color:var(--text-dim);cursor:pointer">↻ regen</button>
+            </div>
+            <div class="field">
+              <label>Successes</label>
+              <textarea>Modal standardization landed
+Forecast bug squashed
+Pomodoro 5/7</textarea>
+            </div>
+            <div class="field">
+              <label>Gratitude</label>
+              <textarea></textarea>
+            </div>
+            <div class="field">
+              <label>Adventures</label>
+              <textarea></textarea>
+            </div>
+            <div class="field">
+              <label>Excitements</label>
+              <textarea></textarea>
+            </div>
+            <div class="field">
+              <label>Affirmation</label>
+              <textarea></textarea>
+            </div>
+            <div class="actions">
+              <button class="btn cancel">Cancel</button>
+              <button class="btn save">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feats">
+        <h4>What changes</h4>
+        <ul>
+          <li class="good">Inherits shared <code>&lt;Modal&gt;</code> chrome — same look as every other modal</li>
+          <li class="good">Gradient title (centered) · subtitle line</li>
+          <li class="good">36 px circle close button (top-right)</li>
+          <li class="good">Centered footer · shared <code>&lt;Button&gt;</code> for both</li>
+          <li class="good">Save button: shared primary gradient (purple/blue), not teal</li>
+          <li class="meh">Width: 720 → 680 px (md)</li>
+          <li class="meh">ReportPanel still collapsible</li>
+          <li class="meh">Single-column fields preserved</li>
+          <li class="bad">No save-draft / no period switcher / no ⌘↵ hint</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- COL C — FULL MOCKUP                                          -->
+    <!-- ============================================================ -->
+    <div class="col">
+      <div class="col-hdr">
+        <div class="col-num">C · FULL MOCKUP</div>
+        <h3 class="col-title">Per the design spec</h3>
+        <p class="col-blurb">Adopt all 5 mockup elements: <code>lg</code> shell, 2-col grid, embedded period switcher, teal report card, draft + ⌘↵ footer.</p>
+      </div>
+      <div class="stage">
+        <div class="stage-scale">
+          <div class="v-full">
+            <button class="close-min" aria-label="close">×</button>
+            <div class="hdr">
+              <div class="hdr-top">
+                <h2>Weekly review</h2>
+                <div class="switcher">
+                  <button class="active">W</button>
+                  <button>M</button>
+                  <button>Q</button>
+                  <button>Y</button>
+                </div>
+              </div>
+              <div class="hdr-meta">
+                <span class="pill">2026-W19</span>
+                <span>May 4 — May 10, 2026</span>
+                <span style="margin-left:auto">Saved 2 hr ago</span>
+              </div>
+            </div>
+            <div class="report-card">
+              <div class="head">
+                <span class="icon">✦</span>
+                <span class="title">AI week digest</span>
+                <button class="regen">↻ regen</button>
+              </div>
+              <div class="body">Shipped 7/9 tasks · Pomodoro 5/7 · best since W14.</div>
+            </div>
+            <div class="grid">
+              <div class="field">
+                <label>Successes</label>
+                <textarea>Modal standardization
+Forecast bug squashed</textarea>
+              </div>
+              <div class="field">
+                <label>Gratitude</label>
+                <textarea></textarea>
+              </div>
+              <div class="field">
+                <label>Adventures</label>
+                <textarea></textarea>
+              </div>
+              <div class="field">
+                <label>Excitements</label>
+                <textarea></textarea>
+              </div>
+              <div class="field full">
+                <label>Affirmation</label>
+                <textarea></textarea>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn ghost">Cancel</button>
+              <button class="btn secondary">Save draft</button>
+              <button class="btn primary">Save · ⌘↵</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feats">
+        <h4>What changes</h4>
+        <ul>
+          <li class="good">Inline period switcher · one modal handles W/M/Q/Y</li>
+          <li class="good">Always-visible teal AI digest card</li>
+          <li class="good">2-col field grid · ~half the vertical scroll</li>
+          <li class="good">Cancel · Save draft · Save · ⌘↵ · right-aligned</li>
+          <li class="good">Minimal 24 px close button · left-aligned solid title</li>
+          <li class="bad">Width: 720 → 840 px (lg) — uses a size only 2 other modals use</li>
+          <li class="bad">Save-draft needs <code>draft: boolean</code> on Review + store changes</li>
+          <li class="bad">ReportCard is new UX (not a refactor of ReportPanel)</li>
+          <li class="bad">Layout diverges from every other modal in the app</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SECTION — feature pick-list                                   -->
+  <!-- ============================================================ -->
+  <div class="pick">
+    <h3>The 5 mockup elements — pickable individually</h3>
+    <ol>
+      <li><b>Period switcher in modal header</b> — one modal handles W/M/Q/Y instead of remounting per period. <span class="tag">~80 LOC</span></li>
+      <li><b>Always-visible teal AI digest card</b> — replaces collapsible <code>&lt;details&gt;</code> ReportPanel. <span class="tag">new component</span></li>
+      <li><b>2-col field grid</b> — Successes/Gratitude row, Adventures/Excitements row, Affirmation full-width. Needs &ge; <code>md</code> width to feel right; better at <code>lg</code>. <span class="tag">~30 LOC</span></li>
+      <li><b>Save draft button</b> — adds <code>draft: boolean</code> to <code>Review</code>, journal-store handling. <span class="tag">data-shape change</span></li>
+      <li><b>⌘↵ keyboard hint</b> — already wired in current code; just needs the visible "· ⌘↵" suffix. <span class="tag">~5 LOC</span></li>
+    </ol>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SECTION — side-by-side comparison table                       -->
+  <!-- ============================================================ -->
+  <section class="compare">
+    <div class="sec-hdr">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Side-by-side</h2>
+    </div>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th class="dim">Aspect</th>
+          <th>A · Today</th>
+          <th>B · Minimal</th>
+          <th>C · Full</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="aspect">Width</td>
+          <td>720 px (bespoke) <span class="pill same">as-is</span></td>
+          <td>680 px (md) <span class="pill delta">−40 px</span></td>
+          <td>840 px (lg) <span class="pill delta">+120 px</span></td>
+        </tr>
+        <tr>
+          <td class="aspect">Chrome</td>
+          <td>own Scrim+Modal+Field+Btn</td>
+          <td>shared <code>&lt;Modal&gt;</code> · 1 commit</td>
+          <td>shared <code>&lt;Modal&gt;</code> + new primitives</td>
+        </tr>
+        <tr>
+          <td class="aspect">Title</td>
+          <td>Solid · left-aligned</td>
+          <td>Gradient · centered <span class="pill delta">visual delta</span></td>
+          <td>Solid · left-aligned (back where it started)</td>
+        </tr>
+        <tr>
+          <td class="aspect">Close button</td>
+          <td>None (Esc / outside-click)</td>
+          <td>36 px red-hover circle <span class="pill delta">app standard</span></td>
+          <td>24 px minimal `×` <span class="pill new">spec custom</span></td>
+        </tr>
+        <tr>
+          <td class="aspect">AI report</td>
+          <td>Collapsible <code>&lt;details&gt;</code></td>
+          <td>Collapsible <code>&lt;details&gt;</code> (unchanged)</td>
+          <td>Always-visible teal card <span class="pill new">new UX</span></td>
+        </tr>
+        <tr>
+          <td class="aspect">Fields layout</td>
+          <td>Single column</td>
+          <td>Single column</td>
+          <td>2-col grid (Affirmation full) <span class="pill new">new layout</span></td>
+        </tr>
+        <tr>
+          <td class="aspect">Period switcher</td>
+          <td>In tab header (outside modal)</td>
+          <td>In tab header (outside modal)</td>
+          <td>Inline in modal header <span class="pill new">moved</span></td>
+        </tr>
+        <tr>
+          <td class="aspect">Save flow</td>
+          <td>Cancel · Save</td>
+          <td>Cancel · Save</td>
+          <td>Cancel · Save draft · Save · ⌘↵ <span class="pill new">+draft data shape</span></td>
+        </tr>
+        <tr>
+          <td class="aspect">Save button color</td>
+          <td>Teal gradient (#268bd2→#2aa198) <span class="pill delta">unique</span></td>
+          <td>Purple/blue gradient (app primary)</td>
+          <td>Purple/blue gradient (app primary)</td>
+        </tr>
+        <tr>
+          <td class="aspect">Estimated LOC</td>
+          <td>307 lines today</td>
+          <td>~180 lines after</td>
+          <td>~280 lines + 3 new files + data-shape work</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="callout">
+    <b>Plain-language recap of where you've landed so far.</b><br/>
+    Main goal: every tab speaks the same type/spacing/button language. The Reflect Review modal is the one place a real chrome migration happens.<br/><br/>
+    Option <b>B</b> is the smallest concrete step that "snaps to the standard" — drop bespoke chrome, adopt shared <code>&lt;Modal&gt;</code>, keep the fields and report exactly as they look today.<br/>
+    Option <b>C</b> additionally adopts five mockup-only UX changes from <code>Reusable Modal Components.html</code> — each is independently pickable.<br/>
+    Anywhere from "B only" to "B + cherry-pick 1 of 5" to "C" is on the table.
+  </div>
+
+</div>
+</body>
+</html>
